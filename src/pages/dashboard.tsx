@@ -1,13 +1,13 @@
 import KpiCard from "@/components/features/panel/components/kpi-card";
 import PanelLayout from "@/components/features/panel/components/panel-layout";
 import CriticalStock from "@/components/features/panel/dashboard/components/critical-stock";
-import DashboardError from "@/components/features/panel/dashboard/components/dashboard-erros";
+import DashboardError from "@/components/features/panel/dashboard/components/dashboard-error";
 import HourlyOrdersChart from "@/components/features/panel/dashboard/components/hourly-orders-chart";
 import SalesChart from "@/components/features/panel/dashboard/components/sales-chart";
 import TopProducts from "@/components/features/panel/dashboard/components/top-products";
 import PendingOrdersBanner from "@/components/features/panel/orders/components/pending-orders-banner";
 import type { Product } from "@/components/features/panel/products/types";
-import { useStoreName } from "@/components/hooks/use-store-name";
+import { useMyStore } from "@/components/hooks/use-my-store";
 import type { OrderResponseDTO } from "@/interfaces/orders-interface";
 import {
   buildCriticalStock,
@@ -15,7 +15,7 @@ import {
   buildKpis,
   buildSalesSeries,
   buildTopProducts,
-} from "@/lib/dashjboard-metrics";
+} from "@/lib/dashboard-metrics";
 import {
   formatChange,
   formatMoney,
@@ -40,7 +40,7 @@ import {
 } from "react-icons/lu";
 
 const Dashboard: React.FC = () => {
-  const storeName = useStoreName();
+  const { store, storeName } = useMyStore();
   const [today, setToday] = useState("");
   const [orders, setOrders] = useState<OrderResponseDTO[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -72,6 +72,7 @@ const Dashboard: React.FC = () => {
   const newOrders = toActiveOrders(orders).filter(
     (order) => order.status === "new",
   );
+  const city = store?.address?.city;
 
   const display = (value: string) => (isLoading ? "—" : value);
 
@@ -81,7 +82,7 @@ const Dashboard: React.FC = () => {
   return (
     <PanelLayout
       title="Dashboard"
-      subtitle={`Resumo da ${storeName || "sua loja"}${today ? ` - ${today}` : ""}`}
+      subtitle={`Resumo da ${storeName || "sua loja"}${today ? ` - ${today}` : ""}${city ? ` - ${city}` : ""}`}
     >
       {loadState === "error" ? (
         <DashboardError onRetry={() => setLoadState("loading")} />
