@@ -1,5 +1,6 @@
 import LogoutModal from "@/components/features/panel/components/logout-modal";
 import PauseStoreModal from "@/components/features/panel/components/pause-store-modal";
+import { useOrdersFeed } from "@/components/hooks/use-orders-feed";
 import LogoSvg from "@/components/ui/logo-svg";
 import Switch from "@/components/ui/switch";
 import Tooltip from "@/components/ui/tooltip";
@@ -65,9 +66,12 @@ const PanelSidebar: React.FC<Props> = ({
   onToggleStore,
 }) => {
   const router = useRouter();
+  const { pendingCount } = useOrdersFeed();
   const [isPauseOpen, setIsPauseOpen] = useState(false);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
+
+  const pendingLabel = pendingCount > 99 ? `${99}+` : `${pendingCount}`;
 
   useEffect(() => {
     setUser(getSessionUser());
@@ -141,7 +145,7 @@ const PanelSidebar: React.FC<Props> = ({
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-5 overflow-y-auto">
+      <nav className="-mx-4 flex flex-1 flex-col gap-5 overflow-y-auto px-4">
         {STEPS.map((group) => (
           <div key={group.title}>
             <p className="px-3 pb-2 text-[.7rem] font-bold uppercase tracking-wider text-text-disabled">
@@ -152,9 +156,13 @@ const PanelSidebar: React.FC<Props> = ({
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;
+                const showBadge = item.href === "/orders" && pendingCount > 0;
 
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="relative">
+                    {active && (
+                      <span className="absolute top-1/2 -left-4 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                    )}
                     <Link
                       href={item.href}
                       className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[.85rem] transition-colors ${
@@ -165,6 +173,11 @@ const PanelSidebar: React.FC<Props> = ({
                     >
                       <Icon size={16} />
                       <span className="flex-1">{item.label}</span>
+                      {showBadge && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[.7rem] font-bold text-white">
+                          {pendingLabel}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
