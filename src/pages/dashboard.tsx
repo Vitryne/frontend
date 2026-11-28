@@ -1,7 +1,7 @@
 import KpiCard from "@/components/features/panel/components/kpi-card";
 import PanelLayout from "@/components/features/panel/components/panel-layout";
 import CriticalStock from "@/components/features/panel/dashboard/components/critical-stock";
-import DashboardError from "@/components/features/panel/dashboard/components/dashboard-erros";
+import DashboardError from "@/components/features/panel/dashboard/components/dashboard-error";
 import HourlyOrdersChart from "@/components/features/panel/dashboard/components/hourly-orders-chart";
 import SalesChart from "@/components/features/panel/dashboard/components/sales-chart";
 import TopProducts from "@/components/features/panel/dashboard/components/top-products";
@@ -15,7 +15,7 @@ import {
   buildKpis,
   buildSalesSeries,
   buildTopProducts,
-} from "@/lib/dashjboard-metrics";
+} from "@/lib/dashboard-metrics";
 import {
   formatChange,
   formatMoney,
