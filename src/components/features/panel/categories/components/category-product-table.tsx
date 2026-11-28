@@ -45,7 +45,7 @@ const CategoryProductsTable: React.FC<Props> = ({
                 Produto
               </th>
               <th scope="col" className="px-2 py-2.5">
-                SKU
+                Código
               </th>
               <th scope="col" className="px-2 py-2.5">
                 Preço

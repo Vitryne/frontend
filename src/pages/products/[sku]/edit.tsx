@@ -45,7 +45,7 @@ const EditProduct: React.FC = ({}) => {
     loadState === "loading"
       ? "Carregando produto..."
       : product
-        ? `${product.name} - SKU ${product.sku}`
+        ? `${product.name} · ${product.sku}`
         : undefined;
 
   return (
@@ -67,7 +67,7 @@ const EditProduct: React.FC = ({}) => {
               Produto não encontrado
             </p>
             <p className="mt-1 text-[13px] text-text-tertiary">
-              O SKU &quot;{sku}&quot; não existe ou foi removido.
+              O código &quot;{sku}&quot; não existe ou foi removido.
             </p>
             <Link
               href="/products"
