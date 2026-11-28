@@ -2,12 +2,12 @@ export type PayoutStatus = "paid" | "scheduled";
 
 export interface FinanceSummary {
   receivedThisMonthInCents: number;
-  receivedChangePercent: number;
+  receivedChangePercent: number | null;
   commissionsInCents: number;
   averageCommissionPercent: number;
   averageTicketInCents: number;
-  averageTicketChangeInCents: number;
-  availableBalanceInCents: number;
+  averageTicketChangeInCents: number | null;
+  pendingPayoutsInCents: number;
 }
 
 export interface BankAccount {

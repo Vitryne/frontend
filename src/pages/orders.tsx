@@ -10,8 +10,8 @@ import OrdersToolbar from "@/components/features/panel/orders/components/orders-
 import PendingOrdersBanner from "@/components/features/panel/orders/components/pending-orders-banner";
 import RefuseOrderModal from "@/components/features/panel/orders/components/refuse-order-modal";
 import {
-  EMPTY_FILTERS,
   filterOrders,
+  getDefaultFilters,
 } from "@/components/features/panel/orders/filters";
 import type {
   Order,
@@ -45,7 +45,7 @@ const Orders: React.FC = () => {
   const [orderToView, setOrderToView] = useState<Order | null>(null);
   const [orderToRefuse, setOrderToRefuse] = useState<Order | null>(null);
 
-  const [filters, setFilters] = useState<OrderFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<OrderFilters>(getDefaultFilters);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   const [isReportsOpen, setIsReportsOpen] = useState(false);
@@ -157,6 +157,7 @@ const Orders: React.FC = () => {
   const visibleOrders = filterOrders(
     orders,
     view === "list" ? filters : { ...filters, statuses: [] },
+    view === "kanban",
   );
 
   const handleAcceptAll = () => {

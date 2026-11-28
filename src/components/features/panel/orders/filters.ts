@@ -46,19 +46,38 @@ export const getPeriodRange = (period: OrderPeriod): DateRange | undefined => {
   return { from, to: new Date() };
 };
 
-export const filterOrders = (orders: Order[], filters: OrderFilters) =>
+export const getDefaultFilters = (): OrderFilters => ({
+  ...EMPTY_FILTERS,
+  period: "today",
+  dateRange: getPeriodRange("today"),
+});
+
+export const filterOrders = (
+  orders: Order[],
+  filters: OrderFilters,
+  keepActiveOrders = false,
+) =>
   orders.filter((order) => {
     const createdAt = new Date(order.createdAt);
     const total = order.totalInCents / 100;
     const { from, to } = filters.dateRange ?? {};
+    const ignoresPeriod = keepActiveOrders && order.status !== "completed";
 
     if (filters.statuses.length > 0 && !filters.statuses.includes(order.status))
       return false;
 
-    if (from && createdAt < new Date(new Date(from).setHours(0, 0, 0, 0)))
+    if (
+      !ignoresPeriod &&
+      from &&
+      createdAt < new Date(new Date(from).setHours(0, 0, 0, 0))
+    )
       return false;
 
-    if (to && createdAt > new Date(new Date(to).setHours(23, 59, 59, 999)))
+    if (
+      !ignoresPeriod &&
+      to &&
+      createdAt > new Date(new Date(to).setHours(23, 59, 59, 999))
+    )
       return false;
 
     if (total < filters.valueRange[0] || total > filters.valueRange[1])
