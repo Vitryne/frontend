@@ -14,19 +14,16 @@ export interface TopProduct {
 
 export interface DashboardKpis {
   salesTodayInCents: number;
-  salesTodayChangePercent: number;
+  salesTodayChangePercent: number | null;
   ordersToday: number;
   ordersTodayChange: number;
   averageTicketInCents: number;
-  averageTicketChangeInCents: number;
-  acceptanceRatePercent: number;
-  acceptanceRateChangePercent: number;
+  averageTicketChangeInCents: number | null;
+  acceptanceRatePercent: number | null;
+  acceptanceRateChangePercent: number | null;
   newCustomersThisMonth: number;
   averageLtvInCents: number;
   recurrencePercent: number;
-  storeRating: number;
-  reviewsCount: number;
-  newReviewsToday: number;
 }
 
 export interface CriticalStockItem {

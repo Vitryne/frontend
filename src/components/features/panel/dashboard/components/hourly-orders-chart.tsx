@@ -1,4 +1,4 @@
-import { HourlyOrders } from "@/components/features/panel/dashboard//types";
+import { HourlyOrders } from "@/components/features/panel/dashboard/types";
 import { LuClock3 } from "react-icons/lu";
 import {
   Bar,
@@ -15,8 +15,18 @@ interface Props {
   hours: HourlyOrders[];
 }
 
+const getPeakMessage = (peakHours: number[]) => {
+  if (peakHours.length === 0) return "Ainda não há pedidos hoje.";
+  if (peakHours.length === 1) {
+    return `Pico às ${peakHours[0]}h. Nesse horário, deixe alguém de olho nos pedidos novos.`;
+  }
+
+  return `Picos às ${peakHours[0]}h e às ${peakHours[1]}h. Nesses horários, deixe alguém de olho nos pedidos novos.`;
+};
+
 const HourlyOrdersChart: React.FC<Props> = ({ hours }) => {
-  const peakHours = [...hours]
+  const peakHours = hours
+    .filter((item) => item.today > 0)
     .sort((a, b) => b.today - a.today)
     .slice(0, 2)
     .map((item) => item.hour)
@@ -77,7 +87,9 @@ const HourlyOrdersChart: React.FC<Props> = ({ hours }) => {
                       Hoje: {payload[0].payload.today} pedidos
                     </p>
                     <p className="text-[12px] text-white/70">
-                      Média: {payload[0].payload.average} pedidos
+                      Média:{" "}
+                      {payload[0].payload.average.toLocaleString("pt-BR")}{" "}
+                      pedidos
                     </p>
                   </div>
                 ) : null
@@ -109,8 +121,7 @@ const HourlyOrdersChart: React.FC<Props> = ({ hours }) => {
 
       <p className="mt-4 flex items-center gap-2 rounded-lg bg-cream px-3 py-2.5 text-[13px] text-text-secondary">
         <LuClock3 size={16} className="shrink-0 text-primary" />
-        Picos às {peakHours[0]}h e às {peakHours[1]}h. Nesses horários, deixe
-        alguém de olho nos pedidos novos.
+        {getPeakMessage(peakHours)}
       </p>
     </div>
   );
