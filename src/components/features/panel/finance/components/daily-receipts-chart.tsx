@@ -15,13 +15,13 @@ interface Props {
 }
 
 const DailyReceiptsChart: React.FC<Props> = ({ receipts }) => {
-  const maxValue = Math.max(...receipts.map((item) => item.totalInCents));
+  const maxValue = Math.max(0, ...receipts.map((item) => item.totalInCents));
 
   const data = receipts.map((item) => ({
     day: String(Number(item.date.slice(8, 10))),
     date: formatDayMonth(item.date),
     value: item.totalInCents,
-    isPeak: item.totalInCents === maxValue,
+    isPeak: maxValue > 0 && item.totalInCents === maxValue,
   }));
 
   return (

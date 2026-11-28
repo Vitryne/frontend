@@ -7,9 +7,9 @@ import { ORDER_COLUMNS } from "@/components/features/panel/orders/columns";
 import PeriodPicker from "@/components/features/panel/orders/components/filters/period-picker";
 import {
   CATEGORY_OPTIONS,
-  EMPTY_FILTERS,
   PAYMENT_OPTIONS,
   filterOrders,
+  getDefaultFilters,
   toggleValue,
 } from "@/components/features/panel/orders/filters";
 import type {
@@ -41,6 +41,7 @@ const OrdersFiltersModal: React.FC<Props> = ({
   const resultCount = filterOrders(
     orders,
     view === "list" ? draft : { ...draft, statuses: [] },
+    view === "kanban",
   ).length;
 
   return (
@@ -53,7 +54,7 @@ const OrdersFiltersModal: React.FC<Props> = ({
       headerAction={
         <ButtonSecondary
           title="Limpar filtros"
-          onClick={() => setDraft(EMPTY_FILTERS)}
+          onClick={() => setDraft(getDefaultFilters())}
           className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-primary/30 bg-surface px-3 text-[12px] font-semibold text-primary transition-colors hover:bg-primary/5"
         />
       }
@@ -104,14 +105,22 @@ const OrdersFiltersModal: React.FC<Props> = ({
           </div>
         )}
 
-        <PeriodPicker
-          title="Período do pedido"
-          period={draft.period}
-          dateRange={draft.dateRange}
-          onChange={(period, dateRange) =>
-            setDraft({ ...draft, period, dateRange })
-          }
-        />
+        <div>
+          <PeriodPicker
+            title="Período do pedido"
+            period={draft.period}
+            dateRange={draft.dateRange}
+            onChange={(period, dateRange) =>
+              setDraft({ ...draft, period, dateRange })
+            }
+          />
+          {view === "kanban" && (
+            <p className="mt-1.5 text-[12px] text-text-tertiary">
+              No quadro, o período vale para os concluídos. Pedidos em andamento
+              aparecem sempre.
+            </p>
+          )}
+        </div>
 
         <div className="grid grid-cols-[1fr_auto] gap-6">
           <div>
