@@ -50,6 +50,7 @@ interface FieldErrors {
   category?: string;
   price?: string;
   stocks?: string;
+  photos?: string;
 }
 
 const SIZES = ["PP", "P", "M", "G", "GG"];
@@ -109,6 +110,9 @@ const ProductForm: React.FC<Props> = ({ product }) => {
     if (stock.length === 0) {
       nextErrors.stocks = "Informe pelo menos um tamanho de estoque.";
     }
+    if (photos.length === 0) {
+      nextErrors.photos = "Adicione pelo menos uma foto do produto.";
+    }
 
     setFieldErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -163,6 +167,11 @@ const ProductForm: React.FC<Props> = ({ product }) => {
         detailMessage.toLowerCase().includes("tamanho")
       ) {
         setFieldErrors((prev) => ({ ...prev, stocks: detailMessage }));
+      } else if (
+        detailMessage.toLowerCase().includes("foto") ||
+        detailMessage.toLowerCase().includes("imagem")
+      ) {
+        setFieldErrors((prev) => ({ ...prev, photos: detailMessage }));
       }
       setFormError(detailMessage);
       return;
@@ -211,18 +220,29 @@ const ProductForm: React.FC<Props> = ({ product }) => {
 
     setSubmitting(true);
     const service = ProductService();
-    const formValues = {
-      name,
-      description,
-      category,
-      color: product?.color,
-      priceInCents,
-      stockAlertThreshold: alertThreshold,
-      photoUrls: photos.map((photo) => photo.url),
-      stock,
-    };
 
     try {
+      const newPhotos = photos.filter((photo) => photo.file);
+      const uploadedUrls =
+        newPhotos.length > 0
+          ? await service.uploadImages(
+              newPhotos.map((photo) => photo.file as File),
+            )
+          : [];
+
+      const formValues = {
+        name,
+        description,
+        category,
+        color: product?.color,
+        priceInCents,
+        stockAlertThreshold: alertThreshold,
+        photoUrls: photos.map((photo) =>
+          photo.file ? uploadedUrls[newPhotos.indexOf(photo)] : photo.url,
+        ),
+        stock,
+      };
+
       if (isEdit && product.id !== undefined) {
         await service.editProduct(product.id, toEditProductDTO(formValues));
         await syncEditedStocks(product.id);
@@ -387,7 +407,20 @@ const ProductForm: React.FC<Props> = ({ product }) => {
             title="Galeria de fotos"
             aside={`${photos.length} de 8 fotos - JPG, PNG ou WebP até 5 MB`}
           >
-            <PhotoGallery photos={photos} onChange={setPhotos} />
+            <PhotoGallery
+              photos={photos}
+              onChange={(nextPhotos) => {
+                setPhotos(nextPhotos);
+                if (fieldErrors.photos) {
+                  setFieldErrors((prev) => ({ ...prev, photos: undefined }));
+                }
+              }}
+            />
+            {fieldErrors.photos && (
+              <p className="mt-1.5 text-[12px] text-danger">
+                {fieldErrors.photos}
+              </p>
+            )}
           </Card>
 
           <Card

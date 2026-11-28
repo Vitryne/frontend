@@ -87,3 +87,7 @@ export interface AdjustStockRequestDTO {
   quantity: number;
   version: number;
 }
+
+export interface UploadImagesResponseDTO {
+  urls: string[];
+}
