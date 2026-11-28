@@ -19,7 +19,7 @@ import type {
   OrderStatus,
   OrdersView,
 } from "@/components/features/panel/orders/types";
-import { useOrdersStream } from "@/components/hooks/use-orders-stream";
+import { useOrdersFeedEvents } from "@/components/hooks/use-orders-feed";
 import ButtonPrimary from "@/components/ui/button-primary";
 import type { StoreRejectionReason } from "@/interfaces/orders-interface";
 import {
@@ -80,7 +80,7 @@ const Orders: React.FC = () => {
       .catch(() => {});
   };
 
-  useOrdersStream({
+  useOrdersFeedEvents({
     onEvent: ({ order: dto }) => {
       if (isCanceledOrder(dto)) {
         setOrders((current) =>
