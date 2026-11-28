@@ -1,25 +1,31 @@
 import KpiCard from "@/components/features/panel/components/kpi-card";
-import PainelLayout from "@/components/features/panel/components/panel-layout";
-import CriticalStock from "@/components/features/panel/dashboard/components/criticala-stock";
+import PanelLayout from "@/components/features/panel/components/panel-layout";
+import CriticalStock from "@/components/features/panel/dashboard/components/critical-stock";
+import DashboardError from "@/components/features/panel/dashboard/components/dashboard-erros";
 import HourlyOrdersChart from "@/components/features/panel/dashboard/components/hourly-orders-chart";
 import SalesChart from "@/components/features/panel/dashboard/components/sales-chart";
 import TopProducts from "@/components/features/panel/dashboard/components/top-products";
 import PendingOrdersBanner from "@/components/features/panel/orders/components/pending-orders-banner";
-import { Order } from "@/components/features/panel/orders/types";
+import type { Product } from "@/components/features/panel/products/types";
+import { useStoreName } from "@/components/hooks/use-store-name";
+import type { OrderResponseDTO } from "@/interfaces/orders-interface";
+import {
+  buildCriticalStock,
+  buildHourlyOrders,
+  buildKpis,
+  buildSalesSeries,
+  buildTopProducts,
+} from "@/lib/dashjboard-metrics";
 import {
   formatChange,
   formatMoney,
   formatMoneyRounded,
   formatToday,
 } from "@/lib/format";
-import {
-  CRITICAL_STOCK_MOCK,
-  HOURLY_ORDERS_MOCK,
-  KPIS_MOCK,
-  SALES_MOCK,
-  TOP_PRODUCTS_MOCK,
-} from "@/mocks/dashboard-mock";
-import { getOrders } from "@/service/orders-service";
+import { toActiveOrders } from "@/lib/orders-mapper";
+import { toProduct } from "@/lib/product-mapper";
+import OrdersService from "@/service/orders-service";
+import ProductService from "@/service/product-service";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -33,132 +39,154 @@ import {
   LuWallet,
 } from "react-icons/lu";
 
-const Dashboard: React.FC = ({}) => {
+const Dashboard: React.FC = () => {
+  const storeName = useStoreName();
   const [today, setToday] = useState("");
-  const [newOrders, setNewOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<OrderResponseDTO[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loadState, setLoadState] = useState<"loading" | "error" | "ready">(
+    "loading",
+  );
 
   useEffect(() => {
     setToday(formatToday());
-
-    getOrders()
-      .then((orders) =>
-        setNewOrders(orders.filter((order) => order.status === "new")),
-      )
-
-      .catch(() => setNewOrders([]));
   }, []);
 
+  useEffect(() => {
+    if (loadState !== "loading") return;
+
+    Promise.all([
+      OrdersService().listStoreOrders(),
+      ProductService().listManagedProducts(),
+    ])
+      .then(([orderData, productData]) => {
+        setOrders(orderData);
+        setProducts(productData.map(toProduct));
+        setLoadState("ready");
+      })
+      .catch(() => setLoadState("error"));
+  }, [loadState]);
+
+  const isLoading = loadState === "loading";
+  const kpis = buildKpis(orders);
+  const newOrders = toActiveOrders(orders).filter(
+    (order) => order.status === "new",
+  );
+
+  const display = (value: string) => (isLoading ? "—" : value);
+
+  const trend = (value: number | null, label: string) =>
+    isLoading || value === null ? undefined : { label, positive: value >= 0 };
+
   return (
-    <PainelLayout
+    <PanelLayout
       title="Dashboard"
-      subtitle={
-        today
-          ? `Resumo da Atelier Norte - ${today} - Maringá`
-          : "Resumo da Atelier NOrte"
-      }
+      subtitle={`Resumo da ${storeName || "sua loja"}${today ? ` - ${today}` : ""}`}
     >
-      <div className="flex flex-col gap-3">
-        <PendingOrdersBanner
-          orders={newOrders}
-          action={
-            <Link
-              href="/orders"
-              className="inline-flex h-8 items-center justify-center rounded-lg bg-primary px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-primary-hover"
-            >
-              Abrir o Kanban
-            </Link>
-          }
-        />
+      {loadState === "error" ? (
+        <DashboardError onRetry={() => setLoadState("loading")} />
+      ) : (
+        <>
+          <div className="flex flex-col gap-3">
+            <PendingOrdersBanner
+              orders={newOrders}
+              action={
+                <Link
+                  href="/orders"
+                  className="inline-flex h-8 items-center justify-center rounded-lg bg-primary px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-primary-hover"
+                >
+                  Abrir o Kanban
+                </Link>
+              }
+            />
 
-        <div className="grid grid-cols-4 gap-3">
-          <KpiCard
-            label="Vendas hoje"
-            value={formatMoneyRounded(KPIS_MOCK.salesTodayInCents)}
-            icon={<LuChartColumn size={16} />}
-            trend={{
-              label: `${formatChange(KPIS_MOCK.salesTodayChangePercent)}%`,
-              positive: KPIS_MOCK.salesTodayChangePercent >= 0,
-            }}
-          />
-          <KpiCard
-            label="Pedidos hoje"
-            value={String(KPIS_MOCK.ordersToday)}
-            icon={<LuReceipt size={16} />}
-            trend={{
-              label: formatChange(KPIS_MOCK.ordersTodayChange),
-              positive: KPIS_MOCK.ordersTodayChange >= 0,
-            }}
-          />
-          <KpiCard
-            label="Ticket médio"
-            value={`R$ ${formatMoney(KPIS_MOCK.averageTicketInCents)}`}
-            icon={<LuTag size={16} />}
-            trend={{
-              label: formatMoneyRounded(
-                KPIS_MOCK.averageTicketChangeInCents,
-                true,
-              ),
-              positive: KPIS_MOCK.averageTicketChangeInCents >= 0,
-            }}
-          />
-          <KpiCard
-            label="Taxa de aceitação"
-            value={`${KPIS_MOCK.acceptanceRatePercent}%`}
-            icon={<LuCheck size={16} />}
-            trend={{
-              label: `${formatChange(KPIS_MOCK.acceptanceRateChangePercent)}%`,
-              positive: KPIS_MOCK.acceptanceRateChangePercent >= 0,
-            }}
-          />
-        </div>
+            <div className="grid grid-cols-4 gap-3">
+              <KpiCard
+                label="Vendas hoje"
+                value={display(formatMoneyRounded(kpis.salesTodayInCents))}
+                icon={<LuChartColumn size={16} />}
+                trend={trend(
+                  kpis.salesTodayChangePercent,
+                  `${formatChange(kpis.salesTodayChangePercent ?? 0)}%`,
+                )}
+              />
+              <KpiCard
+                label="Pedidos hoje"
+                value={display(String(kpis.ordersToday))}
+                icon={<LuReceipt size={16} />}
+                trend={trend(
+                  kpis.ordersTodayChange,
+                  formatChange(kpis.ordersTodayChange),
+                )}
+              />
+              <KpiCard
+                label="Ticket médio"
+                value={display(`R$ ${formatMoney(kpis.averageTicketInCents)}`)}
+                icon={<LuTag size={16} />}
+                trend={trend(
+                  kpis.averageTicketChangeInCents,
+                  formatMoneyRounded(
+                    kpis.averageTicketChangeInCents ?? 0,
+                    true,
+                  ),
+                )}
+              />
+              <KpiCard
+                label="Taxa de aceitação"
+                value={display(
+                  kpis.acceptanceRatePercent === null
+                    ? "—"
+                    : `${kpis.acceptanceRatePercent}%`,
+                )}
+                icon={<LuCheck size={16} />}
+                trend={trend(
+                  kpis.acceptanceRateChangePercent,
+                  `${formatChange(kpis.acceptanceRateChangePercent ?? 0)}%`,
+                )}
+              />
+            </div>
 
-        <div className="grid grid-cols-4 gap-3">
-          <KpiCard
-            label="Novos clientes no mês"
-            value={String(KPIS_MOCK.newCustomersThisMonth)}
-            icon={<LuUser size={16} />}
-          />
-          <KpiCard
-            label="LTV médio"
-            value={formatMoneyRounded(KPIS_MOCK.averageLtvInCents)}
-            icon={<LuWallet size={16} />}
-          />
-          <KpiCard
-            label="Recorrência"
-            value={`${KPIS_MOCK.recurrencePercent}%`}
-            icon={<LuHeart size={16} />}
-          />
-          <KpiCard
-            label="Avaliação da loja"
-            value={KPIS_MOCK.storeRating.toLocaleString("pt-BR")}
-            valueSuffix="de 5"
-            icon={<LuStar size={16} />}
-            description={
-              <>
-                {`${KPIS_MOCK.reviewsCount} avaliações. `}
-                <span className="font-semibold text-text-primary">
-                  {KPIS_MOCK.newReviewsToday} novas hoje
-                </span>
-              </>
-            }
-          />
-        </div>
+            <div className="grid grid-cols-4 gap-3">
+              <KpiCard
+                label="Novos clientes no mês"
+                value={display(String(kpis.newCustomersThisMonth))}
+                icon={<LuUser size={16} />}
+              />
+              <KpiCard
+                label="LTV médio"
+                value={display(formatMoneyRounded(kpis.averageLtvInCents))}
+                icon={<LuWallet size={16} />}
+              />
+              <KpiCard
+                label="Recorrência"
+                value={display(`${kpis.recurrencePercent}%`)}
+                icon={<LuHeart size={16} />}
+              />
+              <KpiCard
+                label="Avaliação da loja"
+                value="—"
+                icon={<LuStar size={16} />}
+                description="Sem avaliações ainda"
+              />
+            </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="col-span-2">
-            <SalesChart sales={SALES_MOCK} />
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-2">
+                <SalesChart sales={buildSalesSeries(orders)} />
+              </div>
+              <TopProducts products={buildTopProducts(orders, products)} />
+            </div>
           </div>
-          <TopProducts products={TOP_PRODUCTS_MOCK} />
-        </div>
-      </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        <CriticalStock items={CRITICAL_STOCK_MOCK} />
-        <div className="col-span-2">
-          <HourlyOrdersChart hours={HOURLY_ORDERS_MOCK} />
-        </div>
-      </div>
-    </PainelLayout>
+          <div className="mt-3 grid grid-cols-3 gap-3">
+            <CriticalStock items={buildCriticalStock(products)} />
+            <div className="col-span-2">
+              <HourlyOrdersChart hours={buildHourlyOrders(orders)} />
+            </div>
+          </div>
+        </>
+      )}
+    </PanelLayout>
   );
 };
 
