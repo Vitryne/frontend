@@ -99,7 +99,7 @@ const StepBankDetails = ({ data, onChange, errors }: StepProps) => {
           <MaskedInput
             mask="0000"
             title="Agência *"
-            placeholder="Sem o dígito"
+            placeholder="0000"
             value={data.agency}
             onAccept={(agency) => onChange({ agency })}
             error={errors.agency}
@@ -108,7 +108,7 @@ const StepBankDetails = ({ data, onChange, errors }: StepProps) => {
         <div className="col-span-4">
           <Input
             title="Conta *"
-            placeholder="Com o dígito"
+            placeholder="00000-0"
             value={data.accountNumber}
             onChange={(accountNumber) => onChange({ accountNumber })}
             error={errors.accountNumber}

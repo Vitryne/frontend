@@ -54,7 +54,7 @@ const StepStore = ({ data, onChange, errors }: StepProps) => {
         <div className="grid grid-cols-2 gap-4 pt-5">
           <div>
             <Input
-              title=" Senha *"
+              title="Senha *"
               placeholder="Crie uma senha"
               type="password"
               value={data.password}
@@ -81,7 +81,7 @@ const StepStore = ({ data, onChange, errors }: StepProps) => {
           </span>
           <Input
             title="Nome da loja *"
-            placeholder="Nome da sua loja"
+            placeholder="Nome da loja"
             value={data.name}
             onChange={(name) => onChange({ name })}
             error={errors.name}
@@ -112,7 +112,7 @@ const StepStore = ({ data, onChange, errors }: StepProps) => {
         <div className="col-span-12">
           <Input
             title="Razão social *"
-            placeholder="Como consta no cartão CNPJ"
+            placeholder="Razão social da empresa"
             value={data.legalName}
             onChange={(legalName) => onChange({ legalName })}
             error={errors.legalName}
