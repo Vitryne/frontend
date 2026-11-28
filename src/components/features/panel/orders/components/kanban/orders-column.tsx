@@ -18,7 +18,7 @@ const OrdersColumn: React.FC<Props> = ({
 }) => {
   return (
     <div className="flex w-69 shrink-0 flex-col gap-3 rounded-[14px] bg-surface-subtle p-3">
-      <header className="flex items-center gap-2 px-1">
+      <header className="sticky top-0 z-10 -mx-3 -mt-3 flex items-center gap-2 rounded-t-[14px] bg-surface-subtle px-4 pt-3 pb-1">
         <span className={`size-2 shrink-0 rounded-full ${dotClass}`} />
         <h2 className="flex-1 text-[13px] font-semibold text-text-primary">
           {title}
