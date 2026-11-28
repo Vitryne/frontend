@@ -1,19 +1,15 @@
 import LogoutModal from "@/components/features/panel/components/logout-modal";
 import PauseStoreModal from "@/components/features/panel/components/pause-store-modal";
+import { STORE_NAME_KEY, useMyStore } from "@/components/hooks/use-my-store";
 import { useOrdersFeed } from "@/components/hooks/use-orders-feed";
 import LogoSvg from "@/components/ui/logo-svg";
 import Switch from "@/components/ui/switch";
 import Tooltip from "@/components/ui/tooltip";
-import {
-  clearToken,
-  getRoleLabel,
-  getSessionUser,
-  type SessionUser,
-} from "@/lib/auth-storage";
+import { clearToken, getRoleLabel } from "@/lib/auth-storage";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   LuClipboardList,
   LuLayoutDashboard,
@@ -66,16 +62,12 @@ const PanelSidebar: React.FC<Props> = ({
   onToggleStore,
 }) => {
   const router = useRouter();
+  const { user } = useMyStore();
   const { pendingCount } = useOrdersFeed();
   const [isPauseOpen, setIsPauseOpen] = useState(false);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
-  const [user, setUser] = useState<SessionUser | null>(null);
 
   const pendingLabel = pendingCount > 99 ? `${99}+` : `${pendingCount}`;
-
-  useEffect(() => {
-    setUser(getSessionUser());
-  }, []);
 
   const isActive = (href: string) =>
     router.pathname === href || router.pathname.startsWith(`${href}/`);
@@ -97,7 +89,7 @@ const PanelSidebar: React.FC<Props> = ({
   const handleConfirmLogout = () => {
     setIsLogoutOpen(false);
     clearToken();
-    localStorage.removeItem("vitryne:store-name");
+    localStorage.removeItem(STORE_NAME_KEY);
     onToggleStore(true);
     router.replace("/login");
   };
