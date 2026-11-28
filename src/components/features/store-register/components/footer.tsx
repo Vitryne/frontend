@@ -2,8 +2,12 @@ import ButtonPrimary from "@/components/ui/button-primary";
 import ButtonSecondary from "@/components/ui/button-secondary";
 import { LuArrowLeft, LuArrowRight, LuCheck } from "react-icons/lu";
 import { useState } from "react";
+import { useRouter } from "next/router";
 import axios from "axios";
 import RegisterService from "@/service/register-service";
+import LoginService from "@/service/login-service";
+import { STORE_NAME_KEY } from "@/components/hooks/use-store-name";
+import { clearToken, saveToken } from "@/lib/auth-storage";
 import { toRegisterDTO } from "@/lib/register-mapper";
 import type { RegisterFormData } from "@/interfaces/register-form";
 
@@ -26,9 +30,28 @@ const StepFooter: React.FC<Props> = ({
   onRegistered,
   onCnpjTaken,
 }) => {
+  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const registerService = RegisterService();
+  const loginService = LoginService();
+
+  const signIn = async () => {
+    try {
+      const { accessToken } = await loginService.login({
+        email: data.email.trim(),
+        password: data.password,
+      });
+
+      saveToken(accessToken, true);
+      localStorage.setItem(STORE_NAME_KEY, data.name.trim());
+      onRegistered();
+    } catch {
+      clearToken();
+      localStorage.removeItem(STORE_NAME_KEY);
+      router.replace("/login");
+    }
+  };
 
   const registerStore = async () => {
     if (submitting) return;
@@ -36,12 +59,10 @@ const StepFooter: React.FC<Props> = ({
     setError("");
 
     try {
-      if (data.name?.trim()) {
-        localStorage.setItem("vitryne:store-name", data.name.trim());
-      }
       await registerService.registerStore(toRegisterDTO(data));
-      onRegistered();
     } catch (e) {
+      setSubmitting(false);
+
       if (
         axios.isAxiosError(e) &&
         e.response?.status === 409 &&
@@ -57,9 +78,11 @@ const StepFooter: React.FC<Props> = ({
       setError(
         message ?? "Não foi possível cadastrar a loja. Tente novamente.",
       );
-    } finally {
-      setSubmitting(false);
+      return;
     }
+
+    await signIn();
+    setSubmitting(false);
   };
 
   const handleContinue = () => {
