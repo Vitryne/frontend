@@ -21,14 +21,6 @@ export const parseProductId = (skuOrId: string): number | null => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 };
 
-const resolvePhotoUrls = (urls: string[]): string[] => {
-  const valid = urls
-    .map((url) => url.trim())
-    .filter((url) => url.length > 0 && !url.startsWith("blob:"));
-
-  return valid.length > 0 ? valid : [DEFAULT_PRODUCT_IMAGE_URL];
-};
-
 export const toProduct = (dto: ProductManagementResponseDTO): Product => {
   const photos = dto.photoUrls?.filter(Boolean) ?? [];
 
@@ -82,7 +74,7 @@ export const toCreateProductDTO = (
   type: values.category.trim(),
   color: values.color?.trim() || DEFAULT_PRODUCT_COLOR,
   stockWarningThreshold: values.stockAlertThreshold,
-  photoUrls: resolvePhotoUrls(values.photoUrls),
+  photoUrls: values.photoUrls,
   stocks: values.stock.map((item) => ({
     size: item.size.trim(),
     quantity: item.quantity,
@@ -98,5 +90,5 @@ export const toEditProductDTO = (
   type: values.category.trim(),
   color: values.color?.trim() || DEFAULT_PRODUCT_COLOR,
   stockWarningThreshold: values.stockAlertThreshold,
-  photoUrls: resolvePhotoUrls(values.photoUrls),
+  photoUrls: values.photoUrls,
 });

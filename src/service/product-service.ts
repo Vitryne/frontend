@@ -9,6 +9,7 @@ import {
   ReplenishStockRequestDTO,
   StatusRequestDTO,
   StockManagementResponseDTO,
+  UploadImagesResponseDTO,
 } from "@/interfaces/product-interface";
 
 const ProductService = () => {
@@ -79,6 +80,16 @@ const ProductService = () => {
           request,
         )
         .then((r) => r.data);
+    },
+    uploadImages: (files: File[]) => {
+      const formData = new FormData();
+      files.forEach((file) => formData.append("files", file));
+
+      return http
+        .post<UploadImagesResponseDTO>("/uploads/images", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        })
+        .then((r) => r.data.urls);
     },
   };
 };
