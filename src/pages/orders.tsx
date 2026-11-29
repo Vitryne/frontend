@@ -19,6 +19,7 @@ import type {
   OrderStatus,
   OrdersView,
 } from "@/components/features/panel/orders/types";
+import { useMyStore } from "@/components/hooks/use-my-store";
 import { useOrdersFeedEvents } from "@/components/hooks/use-orders-feed";
 import ButtonPrimary from "@/components/ui/button-primary";
 import type { StoreRejectionReason } from "@/interfaces/orders-interface";
@@ -28,6 +29,7 @@ import {
   toActiveOrders,
   toBackendOrderStatus,
   toOrder,
+  withReadyBy,
 } from "@/lib/orders-mapper";
 import OrdersService from "@/service/orders-service";
 import { useRouter } from "next/router";
@@ -36,6 +38,7 @@ import { useEffect, useState } from "react";
 const Orders: React.FC = () => {
   const router = useRouter();
   const view: OrdersView = router.query.view === "list" ? "list" : "kanban";
+  const { store } = useMyStore();
 
   const [isMounted, setIsMounted] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -152,10 +155,13 @@ const Orders: React.FC = () => {
     setOrderToRefuse(order);
   };
 
+  const readyInMinutes = store?.preparationTimeMinutes;
+  const timedOrders = orders.map((order) => withReadyBy(order, readyInMinutes));
+
   const newOrders = orders.filter((order) => order.status === "new");
 
   const visibleOrders = filterOrders(
-    orders,
+    timedOrders,
     view === "list" ? filters : { ...filters, statuses: [] },
     view === "kanban",
   );
@@ -213,6 +219,7 @@ const Orders: React.FC = () => {
             <OrdersTable
               orders={visibleOrders}
               loading={loadState === "loading"}
+              onOpen={setOrderToView}
               onAdvance={handleAdvance}
               onRefuse={setOrderToRefuse}
             />
@@ -230,7 +237,7 @@ const Orders: React.FC = () => {
       )}
 
       <OrderDetailModal
-        order={orderToView}
+        order={orderToView && withReadyBy(orderToView, readyInMinutes)}
         onClose={() => setOrderToView(null)}
         onAdvance={handleDetailAdvance}
         onRefuse={handleDetailRefuse}

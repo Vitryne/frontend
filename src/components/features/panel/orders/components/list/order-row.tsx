@@ -6,18 +6,21 @@ import {
   getItemsLabel,
 } from "@/components/features/panel/orders/labels";
 import { Order } from "@/components/features/panel/orders/types";
-import ConfirmDeadline from "../confirm-deadline";
+import ConfirmDeadline from "@/components/features/panel/orders/components/confirm-deadline";
 import { LuArrowRight, LuCheck, LuClock3 } from "react-icons/lu";
 import ButtonSecondary from "@/components/ui/button-secondary";
 import ButtonPrimary from "@/components/ui/button-primary";
 
 interface Props {
   order: Order;
+  onOpen: () => void;
   onAdvance: () => void;
   onRefuse: () => void;
 }
 
-const OrderRow: React.FC<Props> = ({ order, onAdvance, onRefuse }) => {
+const stopClick = (event: React.MouseEvent) => event.stopPropagation();
+
+const OrderRow: React.FC<Props> = ({ order, onOpen, onAdvance, onRefuse }) => {
   const isNew = order.status === "new";
   const isCompleted = order.status === "completed";
   const column = ORDER_COLUMNS.find((item) => item.status === order.status);
@@ -26,7 +29,12 @@ const OrderRow: React.FC<Props> = ({ order, onAdvance, onRefuse }) => {
   const price = formatPrice(order.totalInCents);
 
   return (
-    <tr className={`border-t border-border ${isCompleted ? "opacity-60" : ""}`}>
+    <tr
+      onClick={onOpen}
+      className={`cursor-pointer border-t border-border transition-colors hover:bg-surface-subtle/60 ${
+        isCompleted ? "opacity-60" : ""
+      }`}
+    >
       <td
         className={`py-3 pr-6 pl-5 whitespace-nowrap ${
           isNew ? "shadow-[inset_3px_0_0_var(--color-primary)]" : ""
@@ -52,7 +60,7 @@ const OrderRow: React.FC<Props> = ({ order, onAdvance, onRefuse }) => {
       <td className="px-2 py-3 text-right whitespace-nowrap">
         <span className="text-[13px] font-bold text-text-primary">
           R$ {price.reais}
-          <span className="text-[10px">,{price.cents}</span>
+          <span className="text-[10px]">,{price.cents}</span>
         </span>
       </td>
 
@@ -97,13 +105,13 @@ const OrderRow: React.FC<Props> = ({ order, onAdvance, onRefuse }) => {
       </td>
 
       <td className="py-3 pr-5 pl-2">
-        <div className="flex justify-end gap-1.5">
+        <div onClick={stopClick} className="flex justify-end gap-1.5">
           {isNew && (
             <>
               <ButtonSecondary
                 title="Recusar"
                 onClick={onRefuse}
-                className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-border-strong bg-surface px-3 text-[12px] font-semibold text-danger transition-colors hover:bg-danger-soft"
+                className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-danger-soft bg-surface px-3 text-[12px] font-semibold text-danger transition-colors hover:bg-danger-soft"
               />
               <ButtonPrimary
                 title="Aceitar"
@@ -116,7 +124,7 @@ const OrderRow: React.FC<Props> = ({ order, onAdvance, onRefuse }) => {
           {isCompleted && (
             <span className="inline-flex h-8 items-center gap-1.5 text-[12px] font-semibold whitespace-nowrap text-success">
               <LuCheck size={14} />
-              Concluido
+              Concluído
             </span>
           )}
 

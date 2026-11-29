@@ -1,13 +1,17 @@
-import PainelLayout from "@/components/features/panel/components/panel-layout";
+import ComingSoon from "@/components/features/panel/components/coming-soon";
+import PanelLayout from "@/components/features/panel/components/panel-layout";
+import { LuTruck } from "react-icons/lu";
 
-const Entregas: React.FC = ({}) => {
+const Deliveries: React.FC = () => {
   return (
-    <PainelLayout title="Entregas" subtitle="Tela de Entregas">
-      <h1 className="font-display text-[24px] font-bold text-text-primary">
-        <p className="text-text-secondary">Em construção.</p>
-      </h1>
-    </PainelLayout>
+    <PanelLayout title="Entregas" subtitle="Raio, taxa e tempo de entrega">
+      <ComingSoon
+        icon={<LuTruck size={28} />}
+        title="Gestão de entregas"
+        description="Em breve você vai definir aqui o raio de entrega, a taxa e o tempo de preparo da sua loja, e acompanhar os entregadores."
+      />
+    </PanelLayout>
   );
 };
 
-export default Entregas;
+export default Deliveries;

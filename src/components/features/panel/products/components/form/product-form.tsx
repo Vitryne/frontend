@@ -3,11 +3,11 @@ import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
 import SelectField from "@/components/ui/select-field";
 import Textarea from "@/components/ui/textarea";
-import { PRODUCTS_MOCK } from "@/mocks/products-mock";
+import { PLATFORM_CATEGORIES_MOCK } from "@/mocks/categories-mock";
 import axios from "axios";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LuChevronLeft } from "react-icons/lu";
 import TagsInput from "./tag-input";
 import PhotoGallery, {
@@ -22,13 +22,17 @@ import SizesStock from "@/components/features/panel/products/components/form/siz
 import PriceSection from "./price-section";
 import VisibilitySection from "@/components/features/panel/products/components/form/visibility-section";
 import StockThresholdModal from "./stock-threshold-modal";
-import { ProductStatus } from "@/interfaces/product-interface";
+import {
+  ProductStatus,
+  type EditProductRequestDTO,
+  type ProductManagementResponseDTO,
+} from "@/interfaces/product-interface";
 import { toCreateProductDTO, toEditProductDTO } from "@/lib/product-mapper";
 import ProductService from "@/service/product-service";
 
-const CATEGORIES = [
-  ...new Set(PRODUCTS_MOCK.map((product) => product.category)),
-].sort();
+const CATEGORIES = [...PLATFORM_CATEGORIES_MOCK].sort((a, b) =>
+  a.localeCompare(b, "pt-BR"),
+);
 
 const TAG_SUGGESTIONS = [
   "floral",
@@ -54,6 +58,19 @@ interface FieldErrors {
 }
 
 const SIZES = ["PP", "P", "M", "G", "GG"];
+
+const toThresholdChangeDTO = (
+  product: ProductManagementResponseDTO,
+  threshold: number,
+): EditProductRequestDTO => ({
+  name: product.name,
+  description: product.description ?? "",
+  price: product.price,
+  type: product.type,
+  color: product.color ?? "",
+  stockWarningThreshold: threshold,
+  photoUrls: product.photoUrls ?? [],
+});
 
 const ProductForm: React.FC<Props> = ({ product }) => {
   const router = useRouter();
@@ -82,14 +99,27 @@ const ProductForm: React.FC<Props> = ({ product }) => {
   const [alertThreshold, setAlertThreshold] = useState(
     product?.stockAlertThreshold ?? 3,
   );
+  const [applyThresholdToAll, setApplyThresholdToAll] = useState(false);
+  const [otherProducts, setOtherProducts] = useState<
+    ProductManagementResponseDTO[]
+  >([]);
   const [thresholdModalOpen, setThresholdModalOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    ProductService()
+      .listManagedProducts()
+      .then((data) =>
+        setOtherProducts(data.filter((item) => item.id !== product?.id)),
+      )
+      .catch(() => {});
+  }, [product?.id]);
+
   const categoryOptions =
     category && !CATEGORIES.includes(category)
-      ? [...CATEGORIES, category].sort()
+      ? [...CATEGORIES, category].sort((a, b) => a.localeCompare(b, "pt-BR"))
       : CATEGORIES;
 
   const validate = (): boolean => {
@@ -213,6 +243,21 @@ const ProductForm: React.FC<Props> = ({ product }) => {
     }
   };
 
+  const applyThresholdToOtherProducts = async () => {
+    const service = ProductService();
+
+    await Promise.allSettled(
+      otherProducts
+        .filter((item) => item.stockWarningThreshold !== alertThreshold)
+        .map((item) =>
+          service.editProduct(
+            item.id,
+            toThresholdChangeDTO(item, alertThreshold),
+          ),
+        ),
+    );
+  };
+
   const handleSubmit = async () => {
     if (submitting) return;
     setFormError("");
@@ -263,6 +308,8 @@ const ProductForm: React.FC<Props> = ({ product }) => {
           });
         }
       }
+
+      if (applyThresholdToAll) await applyThresholdToOtherProducts();
 
       router.push("/products");
     } catch (err) {
@@ -485,10 +532,11 @@ const ProductForm: React.FC<Props> = ({ product }) => {
         open={thresholdModalOpen}
         subtitle={product ? `${product.name} - ${product.sku}` : "Novo produto"}
         currentThreshold={alertThreshold}
-        otherProductsCount={PRODUCTS_MOCK.length - 1}
+        otherProductsCount={otherProducts.length}
         onCancel={() => setThresholdModalOpen(false)}
-        onSave={(threshold) => {
+        onSave={(threshold, applyToAll) => {
           setAlertThreshold(threshold);
+          setApplyThresholdToAll(applyToAll);
           setThresholdModalOpen(false);
         }}
       />

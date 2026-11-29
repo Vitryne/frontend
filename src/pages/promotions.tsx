@@ -1,13 +1,17 @@
-import PainelLayout from "@/components/features/panel/components/panel-layout";
+import ComingSoon from "@/components/features/panel/components/coming-soon";
+import PanelLayout from "@/components/features/panel/components/panel-layout";
+import { LuTag } from "react-icons/lu";
 
-const Promocoes: React.FC = ({}) => {
+const Promotions: React.FC = () => {
   return (
-    <PainelLayout title="Promocoes" subtitle="Tela de Promocoes">
-      <h1 className="font-display text-[24px] font-bold text-text-primary">
-        <p className="text-text-secondary">Em construção.</p>
-      </h1>
-    </PainelLayout>
+    <PanelLayout title="Promoções" subtitle="Promoções e cupons da loja">
+      <ComingSoon
+        icon={<LuTag size={28} />}
+        title="Promoções e cupons"
+        description="Em breve você vai criar aqui promoções com preço especial por período e cupons de desconto para os seus clientes."
+      />
+    </PanelLayout>
   );
 };
 
-export default Promocoes;
+export default Promotions;
