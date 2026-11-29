@@ -159,6 +159,20 @@ export const getStatusTrackingFields = (
   }
 };
 
+export const withReadyBy = (
+  order: Order,
+  readyInMinutes?: number | null,
+): Order =>
+  order.status === "confirmed" || order.status === "preparing"
+    ? {
+        ...order,
+        readyBy: addMinutes(
+          order.updatedAt,
+          readyInMinutes || READY_IN_MINUTES,
+        ),
+      }
+    : order;
+
 export const isCanceledOrder = (dto: OrderResponseDTO): boolean =>
   dto.status.toUpperCase() === BackendOrderStatus.CANCELED;
 
