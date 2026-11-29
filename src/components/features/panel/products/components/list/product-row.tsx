@@ -54,9 +54,7 @@ const ProductRow: React.FC<Props> = ({
             <p className="text-[.9rem] font-semibold text-text-primary">
               {product.name}
             </p>
-            <p className="text-[.75rem] text-text-tertiary">
-              SKU {product.sku}
-            </p>
+            <p className="text-[.75rem] text-text-tertiary">{product.sku}</p>
           </div>
         </div>
       </td>
