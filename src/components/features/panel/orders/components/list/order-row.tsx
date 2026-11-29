@@ -1,7 +1,6 @@
 import { formatPrice, formatTimeAgo } from "@/lib/format";
 import { ORDER_COLUMNS } from "@/components/features/panel/orders/columns";
 import {
-  getCourier,
   getInfoLabel,
   getItemsLabel,
 } from "@/components/features/panel/orders/labels";
@@ -25,7 +24,6 @@ const OrderRow: React.FC<Props> = ({ order, onOpen, onAdvance, onRefuse }) => {
   const isCompleted = order.status === "completed";
   const column = ORDER_COLUMNS.find((item) => item.status === order.status);
   const infoLabel = getInfoLabel(order);
-  const courier = order.courierName && getCourier(order.courierName);
   const price = formatPrice(order.totalInCents);
 
   return (
@@ -75,30 +73,10 @@ const OrderRow: React.FC<Props> = ({ order, onOpen, onAdvance, onRefuse }) => {
         <div className="flex items-center gap-3 text-[11px] text-text-secondary">
           {isNew && <ConfirmDeadline order={order} className="w-50" />}
 
-          {order.status === "ready" && order.pickupCode && (
-            <span className="inline-flex items-center gap-2 rounded-lg bg-primary-soft px-2.5 py-1">
-              <span className="text-[9px] font-semibold tracking-wider text-primary uppercase">
-                Código
-              </span>
-              <span className="font-display text-[18px] leading-tight font-bold tracking-[0.3em] text-primary-strong">
-                {order.pickupCode}
-              </span>
-            </span>
-          )}
-
           {infoLabel && (
             <span className="flex items-center gap-1.5 whitespace-nowrap">
               <LuClock3 size={12} className="shrink-0" />
               {infoLabel}
-            </span>
-          )}
-
-          {order.status === "delivering" && courier && (
-            <span className="flex items-center gap-2 whitespace-nowrap">
-              <span className="flex size-6 items-center justify-center rounded-full bg-primary-soft-2 text-[10px] font-semibold text-primary-strong">
-                {courier.initials}
-              </span>
-              {courier.shortName} - entregador
             </span>
           )}
         </div>

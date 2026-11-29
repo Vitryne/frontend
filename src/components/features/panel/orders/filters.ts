@@ -16,13 +16,13 @@ export const EMPTY_FILTERS: OrderFilters = {
   valueRange: [0, 1000],
   paymentMethods: [],
   categories: [],
-  onlyWithCoupon: false,
   onlyExpiring: false,
 };
 
 export const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
   { value: "pix", label: "Pix" },
   { value: "credit_card", label: "Cartão de crédito" },
+  { value: "debit_card", label: "Cartão de débito" },
 ];
 
 export const CATEGORY_OPTIONS: { value: ItemCategory; label: string }[] = [
@@ -94,8 +94,6 @@ export const filterOrders = (
       !order.items.some((item) => filters.categories.includes(item.category))
     )
       return false;
-
-    if (filters.onlyWithCoupon && !order.hasCoupon) return false;
 
     if (
       filters.onlyExpiring &&

@@ -20,7 +20,6 @@ export const buildOrdersCsv = (orders: Order[]) => {
     "Total",
     "Status",
     "Pagamento",
-    "Cupom",
   ];
 
   const rows = orders.map((order) => [
@@ -32,7 +31,6 @@ export const buildOrdersCsv = (orders: Order[]) => {
     ORDER_COLUMNS.find((column) => column.status === order.status)?.label ?? "",
     PAYMENT_OPTIONS.find((option) => option.value === order.paymentMethod)
       ?.label ?? "",
-    order.hasCoupon ? "Sim" : "Não",
   ]);
 
   return [header, ...rows]

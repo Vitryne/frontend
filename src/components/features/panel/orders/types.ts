@@ -3,7 +3,9 @@ import type { DateRange } from "react-day-picker";
 export type OrderStatus =
   "new" | "confirmed" | "preparing" | "ready" | "delivering" | "completed";
 
-export type PaymentMethod = "pix" | "credit_card";
+export type PaymentMethod = "pix" | "credit_card" | "debit_card";
+
+export type PaymentResult = "approved" | "declined";
 
 export type ItemCategory =
   | "dresses"
@@ -34,13 +36,10 @@ export interface Order {
   acceptanceDeadline?: string;
   updatedAt: string;
   paymentMethod: PaymentMethod;
-  hasCoupon: boolean;
+  paymentResult?: PaymentResult;
   deliveryArea?: string;
+  deliveryAddress?: string;
   readyBy?: string;
-  deliverBy?: string;
-  pickupCode?: string;
-  courierStatus?: string;
-  courierName?: string;
 }
 
 export type OrdersView = "kanban" | "list";
@@ -54,6 +53,5 @@ export interface OrderFilters {
   valueRange: [number, number];
   paymentMethods: PaymentMethod[];
   categories: ItemCategory[];
-  onlyWithCoupon: boolean;
   onlyExpiring: boolean;
 }
