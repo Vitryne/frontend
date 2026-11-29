@@ -162,6 +162,7 @@ const ImageUploadModal: React.FC<Props> = ({
                 alt={config.currentLabel}
                 fill
                 sizes="560px"
+                unoptimized
                 className="object-cover"
               />
             </div>
@@ -174,6 +175,7 @@ const ImageUploadModal: React.FC<Props> = ({
               alt={config.currentLabel}
               width={80}
               height={80}
+              unoptimized
               className="size-20 shrink-0 rounded-xl object-cover"
             />
             {dropzone}

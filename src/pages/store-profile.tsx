@@ -12,13 +12,21 @@ import {
   StoreAddress,
   StoreProfile,
 } from "@/components/features/panel/store-profile/types";
-import { STORE_PROFILE_MOCK } from "@/mocks/store-profile-mock";
-import { useState } from "react";
+import { useMyStore } from "@/components/hooks/use-my-store";
+import { toStoreProfile } from "@/lib/store-profile-mapper";
+import { useEffect, useState } from "react";
 
 const StoreProfilePage: React.FC = () => {
-  const [profile, setProfile] = useState<StoreProfile>(STORE_PROFILE_MOCK);
+  const { store } = useMyStore();
+  const [profile, setProfile] = useState<StoreProfile>(() =>
+    toStoreProfile(store),
+  );
   const [imageModal, setImageModal] = useState<ImageType | null>(null);
   const [isAddressOpen, setIsAddressOpen] = useState(false);
+
+  useEffect(() => {
+    if (store) setProfile(toStoreProfile(store));
+  }, [store]);
 
   const handleChange = (data: Partial<StoreProfile>) => {
     setProfile((current) => ({ ...current, ...data }));

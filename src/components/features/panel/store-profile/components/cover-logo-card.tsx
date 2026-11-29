@@ -31,6 +31,7 @@ const CoverLogoCard: React.FC<Props> = ({
           alt={`Capa da ${profile.name}`}
           fill
           sizes="800px"
+          unoptimized
           className="object-cover"
         />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/55 to-transparent" />
@@ -59,6 +60,7 @@ const CoverLogoCard: React.FC<Props> = ({
           alt={`Logo da ${profile.name}`}
           width={64}
           height={64}
+          unoptimized
           className="size-16 rounded-xl object-cover"
         />
         <div>

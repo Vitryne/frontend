@@ -62,7 +62,7 @@ const PanelSidebar: React.FC<Props> = ({
   onToggleStore,
 }) => {
   const router = useRouter();
-  const { user } = useMyStore();
+  const { store, user } = useMyStore();
   const { pendingCount } = useOrdersFeed();
   const [isPauseOpen, setIsPauseOpen] = useState(false);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
@@ -102,14 +102,17 @@ const PanelSidebar: React.FC<Props> = ({
 
       <div className="rounded-xl bg-surface-subtle p-3">
         <div className="flex items-center gap-3">
-          <div className="relative size-9 shrink-0 overflow-hidden rounded-full">
-            <Image
-              src="/Logo_AtelierNorte.jpg"
-              alt=""
-              fill
-              sizes="36px"
-              className="object-cover"
-            />
+          <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-border">
+            {store?.photoUrl && (
+              <Image
+                src={store.photoUrl}
+                alt=""
+                fill
+                sizes="36px"
+                unoptimized
+                className="object-cover"
+              />
+            )}
           </div>
           <span className="text-[.85rem] font-bold text-text-primary">
             {storeName}
