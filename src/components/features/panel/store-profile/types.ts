@@ -22,8 +22,8 @@ export interface StoreProfile {
   website: string;
   coverImage: string;
   logoImage: string;
-  rating: number;
-  reviewsCount: number;
-  distanceKm: number;
+  rating: number | null;
+  reviewsCount: number | null;
+  distanceKm: number | null;
   deliveryTime: string;
 }

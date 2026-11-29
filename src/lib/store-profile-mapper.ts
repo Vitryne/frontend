@@ -1,8 +1,6 @@
 import type { StoreProfile } from "@/components/features/panel/store-profile/types";
 import type { StoreProfileResponseDTO } from "@/interfaces/store-interface";
-import { DEFAULT_LOGO_URL } from "@/lib/register-mapper";
-
-export const DEFAULT_COVER_IMAGE = "/bg_loja.jpg";
+import { DEFAULT_BANNER_URL, DEFAULT_LOGO_URL } from "@/lib/register-mapper";
 
 export const toStoreProfile = (
   store: StoreProfileResponseDTO | null,
@@ -26,12 +24,12 @@ export const toStoreProfile = (
   tiktok: "",
   pinterest: "",
   website: "",
-  coverImage: DEFAULT_COVER_IMAGE,
+  coverImage: DEFAULT_BANNER_URL,
   logoImage: store?.photoUrl || DEFAULT_LOGO_URL,
-  rating: 4.9,
-  reviewsCount: 1254,
-  distanceKm: 1.2,
+  rating: null,
+  reviewsCount: null,
+  distanceKm: null,
   deliveryTime: store?.preparationTimeMinutes
     ? `${store.preparationTimeMinutes} min`
-    : "-",
+    : "",
 });
