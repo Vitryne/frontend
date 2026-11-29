@@ -51,6 +51,7 @@ const StorePreviewCard: React.FC<Props> = ({ profile }) => {
             alt={`Capa da ${profile.name}`}
             fill
             sizes="360px"
+            unoptimized
             className="object-cover"
           />
           <div className="absolute inset-x-3 top-3 flex justify-between">
@@ -78,6 +79,7 @@ const StorePreviewCard: React.FC<Props> = ({ profile }) => {
               alt={`Logo da ${profile.name}`}
               width={48}
               height={48}
+              unoptimized
               className="size-12 shrink-0 rounded-lg object-cover"
             />
 
