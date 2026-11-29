@@ -20,17 +20,20 @@ const StorePreviewCard: React.FC<Props> = ({ profile }) => {
   const stats = [
     {
       icon: <LuStar size={14} className="fill-warning text-warning" />,
-      value: profile.rating.toLocaleString("pt-BR"),
-      label: `${profile.reviewsCount.toLocaleString("pt-BR")} avaliações`,
+      value: profile.rating?.toLocaleString("pt-BR") ?? "—",
+      label: `${(profile.reviewsCount ?? 0).toLocaleString("pt-BR")} avaliações`,
     },
     {
       icon: <LuMapPin size={14} className="text-primary" />,
-      value: `${profile.distanceKm.toLocaleString("pt-BR")} km`,
+      value:
+        profile.distanceKm != null
+          ? `${profile.distanceKm.toLocaleString("pt-BR")} km`
+          : "—",
       label: "distância",
     },
     {
       icon: <LuTruck size={14} className="text-primary" />,
-      value: profile.deliveryTime,
+      value: profile.deliveryTime || "—",
       label: "entrega",
     },
   ];
