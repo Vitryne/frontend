@@ -153,7 +153,7 @@ const OrderDetailModal: React.FC<Props> = ({
                     : "Entrega no endereço do cliente"}
                 </p>
                 <p className="text-[12px] text-text-tertiary">
-                  Endereço completo visível apenas para o entregador
+                  {order.deliveryAddress ?? "Endereço não informado"}
                 </p>
               </div>
             </li>

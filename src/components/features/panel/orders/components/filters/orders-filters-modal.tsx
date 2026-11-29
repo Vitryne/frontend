@@ -219,17 +219,6 @@ const OrdersFiltersModal: React.FC<Props> = ({
           <div className="flex flex-col gap-2.5">
             <label className="flex cursor-pointer items-center gap-2 select-none">
               <CheckBox
-                checked={draft.onlyWithCoupon}
-                onChange={(checked) =>
-                  setDraft({ ...draft, onlyWithCoupon: checked })
-                }
-              />
-              <span className="text-[13px] text-text-primary">
-                Só pedidos com cupom aplicado
-              </span>
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 select-none">
-              <CheckBox
                 checked={draft.onlyExpiring}
                 onChange={(checked) =>
                   setDraft({ ...draft, onlyExpiring: checked })

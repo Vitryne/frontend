@@ -3,6 +3,7 @@ import type {
   Order,
   OrderItem,
   OrderStatus,
+  PaymentMethod,
 } from "@/components/features/panel/orders/types";
 import { formatTime, formatTimeAgo } from "@/lib/format";
 
@@ -13,6 +14,12 @@ const HISTORY_LABELS: Record<OrderStatus, string> = {
   ready: "Pronto para coleta",
   delivering: "Saiu para entrega",
   completed: "Pedido entregue",
+};
+
+const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  pix: "Pix",
+  credit_card: "Cartão de crédito",
+  debit_card: "Cartão de débito",
 };
 
 export const getItemLabel = (item: OrderItem) => {
@@ -35,10 +42,6 @@ export const getInfoLabel = (order: Order) => {
     case "confirmed":
     case "preparing":
       return order.readyBy && `Pronto até ${formatTime(order.readyBy)}`;
-    case "ready":
-      return order.courierStatus;
-    case "delivering":
-      return order.deliverBy && `Entrega às ${formatTime(order.deliverBy)}`;
   }
 };
 
@@ -74,6 +77,15 @@ export const getOrderHistory = (order: Order) => {
 };
 
 export const getPaymentInfo = (order: Order) => {
+  const label = PAYMENT_LABELS[order.paymentMethod];
+
+  if (order.paymentResult === "declined") {
+    return {
+      title: `${label} - pagamento recusado`,
+      description: "A cobrança não foi aprovada pelo meio de pagamento",
+    };
+  }
+
   if (order.paymentMethod === "pix") {
     return {
       title: "Pix - pagamento aprovado",
@@ -83,22 +95,11 @@ export const getPaymentInfo = (order: Order) => {
 
   return order.status === "new"
     ? {
-        title: "Cartão de crédito - pré-autorizado",
+        title: `${label} - pré-autorizado`,
         description: "A cobrança é capturada quando você confirma o pedido",
       }
     : {
-        title: "Cartão de crédito - cobrança capturada",
+        title: `${label} - cobrança capturada`,
         description: "O valor foi confirmado na aceitação do pedido",
       };
-};
-
-export const getCourier = (name: string) => {
-  const names = name.split(" ");
-  const firstName = names[0];
-  const lastName = names[names.length - 1];
-
-  return {
-    initials: `${firstName[0]}${lastName[0]}`,
-    shortName: `${firstName} ${lastName[0]}.`,
-  };
 };

@@ -4,6 +4,7 @@ import type {
   OrderItem,
   OrderStatus,
   PaymentMethod,
+  PaymentResult,
 } from "@/components/features/panel/orders/types";
 import {
   BackendOrderStatus,
@@ -14,17 +15,11 @@ import {
 } from "@/interfaces/orders-interface";
 
 const READY_IN_MINUTES = 30;
-const DELIVER_IN_MINUTES = 20;
 
 const addMinutes = (isoDate: string, minutes: number): string => {
   const baseTime = new Date(isoDate).getTime();
   const timestamp = Number.isNaN(baseTime) ? Date.now() : baseTime;
   return new Date(timestamp + minutes * 60_000).toISOString();
-};
-
-const formatPickupCode = (orderId: number): string => {
-  const code = ((orderId * 1597) % 9000) + 1000;
-  return String(code);
 };
 
 const toCents = (value?: number | null) => Math.round((value ?? 0) * 100);
@@ -99,7 +94,21 @@ export const toFrontendPaymentMethod = (
   method?: BackendPaymentMethod | string,
 ): PaymentMethod => {
   if (!method) return "pix";
-  return method.toUpperCase() === "PIX" ? "pix" : "credit_card";
+  switch (method.toUpperCase()) {
+    case "PIX":
+      return "pix";
+    case "DEBIT_CARD":
+      return "debit_card";
+    default:
+      return "credit_card";
+  }
+};
+
+const toFrontendPaymentResult = (
+  result?: PaymentResult | string,
+): PaymentResult | undefined => {
+  if (!result) return undefined;
+  return result.toUpperCase() === "DECLINED" ? "declined" : "approved";
 };
 
 export const toOrderItems = (
@@ -125,6 +134,22 @@ export const toOrderItems = (
   }));
 };
 
+const toDeliveryAddress = (address?: DeliveryAddressDTO | null) => {
+  if (!address) return undefined;
+
+  const street = [address.street, address.number].filter(Boolean).join(", ");
+  const cityState = [address.city, address.state].filter(Boolean).join("/");
+  const parts = [
+    street,
+    address.complement,
+    address.neighborhood,
+    cityState,
+    address.zipCode && `CEP ${address.zipCode}`,
+  ].filter(Boolean);
+
+  return parts.length > 0 ? parts.join(" - ") : undefined;
+};
+
 const toDeliveryArea = (address?: DeliveryAddressDTO | null) => {
   if (!address) return undefined;
 
@@ -134,30 +159,12 @@ const toDeliveryArea = (address?: DeliveryAddressDTO | null) => {
 };
 
 export const getStatusTrackingFields = (
-  orderId: number,
   status: OrderStatus,
   referenceDate: string,
-): Partial<Order> => {
-  switch (status) {
-    case "confirmed":
-    case "preparing":
-      return {
-        readyBy: addMinutes(referenceDate, READY_IN_MINUTES),
-      };
-    case "ready":
-      return {
-        pickupCode: formatPickupCode(orderId),
-        courierStatus: "Buscando entregador",
-      };
-    case "delivering":
-      return {
-        courierName: "Entregador Parceiro",
-        deliverBy: addMinutes(referenceDate, DELIVER_IN_MINUTES),
-      };
-    default:
-      return {};
-  }
-};
+): Partial<Order> =>
+  status === "confirmed" || status === "preparing"
+    ? { readyBy: addMinutes(referenceDate, READY_IN_MINUTES) }
+    : {};
 
 export const withReadyBy = (
   order: Order,
@@ -191,9 +198,10 @@ export const toOrder = (dto: OrderResponseDTO): Order => {
     acceptanceDeadline: dto.acceptanceDeadline ?? undefined,
     updatedAt: referenceDate,
     paymentMethod: toFrontendPaymentMethod(dto.payment?.method),
-    hasCoupon: false,
+    paymentResult: toFrontendPaymentResult(dto.payment?.result),
+    deliveryAddress: toDeliveryAddress(dto.deliveryAddress),
     deliveryArea: toDeliveryArea(dto.deliveryAddress),
-    ...getStatusTrackingFields(dto.id, status, referenceDate),
+    ...getStatusTrackingFields(status, referenceDate),
   };
 };
 

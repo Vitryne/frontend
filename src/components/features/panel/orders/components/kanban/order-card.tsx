@@ -5,7 +5,6 @@ import ButtonSecondary from "@/components/ui/button-secondary";
 import ButtonPrimary from "@/components/ui/button-primary";
 import ConfirmDeadline from "@/components/features/panel/orders/components/confirm-deadline";
 import {
-  getCourier,
   getInfoLabel,
   getItemLabel,
 } from "@/components/features/panel/orders/labels";
@@ -29,7 +28,6 @@ const OrderCard: React.FC<Props> = ({
   const isNew = order.status === "new";
   const isCompleted = order.status === "completed";
   const infoLabel = getInfoLabel(order);
-  const courier = order.courierName && getCourier(order.courierName);
   const price = formatPrice(order.totalInCents);
   const visibleItems = order.items.slice(0, 3);
   const hiddenCount = order.items.length - visibleItems.length;
@@ -83,26 +81,6 @@ const OrderCard: React.FC<Props> = ({
           <LuClock3 size={12} className="shrink-0" />
           {infoLabel}
         </p>
-      )}
-
-      {order.status === "ready" && order.pickupCode && (
-        <div className="mt-2.5 inline-flex flex-col rounded-lg bg-primary-soft px-3 py-2">
-          <span className="text-[9px] font-semibold tracking-wider text-primary uppercase">
-            Código de coleta
-          </span>
-          <span className="font-display text-[20px] leading-tight font-bold tracking-[0.3em] text-primary-strong">
-            {order.pickupCode}
-          </span>
-        </div>
-      )}
-
-      {order.status === "delivering" && courier && (
-        <div className="mt-2 flex items-center gap-2 text-[11px] text-text-secondary">
-          <span className="flex size-6 items-center justify-center rounded-full bg-primary-soft-2 text-[10px] font-semibold text-primary-strong">
-            {courier.initials}
-          </span>
-          {courier.shortName} - entregador
-        </div>
       )}
 
       <div className="mt-3 flex items-center justify-between gap-2">
