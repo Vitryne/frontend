@@ -14,10 +14,13 @@ import {
 } from "@/components/features/panel/store-profile/types";
 import { useMyStore } from "@/components/hooks/use-my-store";
 import { toStoreProfile } from "@/lib/store-profile-mapper";
+import ProductService from "@/service/product-service";
+import StoreService from "@/service/store-service";
+import axios from "axios";
 import { useEffect, useState } from "react";
 
 const StoreProfilePage: React.FC = () => {
-  const { store } = useMyStore();
+  const { store, updateStore } = useMyStore();
   const [profile, setProfile] = useState<StoreProfile>(() =>
     toStoreProfile(store),
   );
@@ -32,11 +35,27 @@ const StoreProfilePage: React.FC = () => {
     setProfile((current) => ({ ...current, ...data }));
   };
 
-  const handleImageConfirm = (url: string) => {
-    handleChange(
-      imageModal === "cover" ? { coverImage: url } : { logoImage: url },
-    );
-    setImageModal(null);
+  const handleImageConfirm = async (file: File) => {
+    const isCover = imageModal === "cover";
+
+    try {
+      const [url] = await ProductService().uploadImages([file]);
+      const updated = await StoreService().updateImages(
+        isCover ? { bannerUrl: url } : { photoUrl: url },
+      );
+
+      updateStore(updated);
+      handleChange(
+        isCover
+          ? { coverImage: updated.bannerUrl ?? url }
+          : { logoImage: updated.photoUrl ?? url },
+      );
+      setImageModal(null);
+    } catch (e) {
+      const data = axios.isAxiosError(e) ? e.response?.data : undefined;
+
+      throw new Error(data?.detail ?? data?.message ?? undefined);
+    }
   };
 
   const handleAddressConfirm = (address: StoreAddress) => {

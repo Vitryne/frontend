@@ -11,7 +11,7 @@ interface Props {
   type: ImageType | null;
   currentImage: string;
   onClose: () => void;
-  onConfirm: (url: string) => void;
+  onConfirm: (file: File) => Promise<void>;
 }
 
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -44,6 +44,8 @@ const ImageUploadModal: React.FC<Props> = ({
   onConfirm,
 }) => {
   const [preview, setPreview] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
 
@@ -54,6 +56,7 @@ const ImageUploadModal: React.FC<Props> = ({
   const clearPreview = () => {
     if (preview) URL.revokeObjectURL(preview);
     setPreview(null);
+    setFile(null);
   };
 
   const selectFile = (file: File | undefined) => {
@@ -71,22 +74,36 @@ const ImageUploadModal: React.FC<Props> = ({
     }
 
     setError("");
+    setFile(file);
     setPreview(URL.createObjectURL(file));
   };
 
   const handleClose = () => {
+    if (isSending) return;
     clearPreview();
     setError("");
     setIsDragging(false);
     onClose();
   };
 
-  const handleConfirm = () => {
-    if (!preview) return;
+  const handleConfirm = async () => {
+    if (!file || isSending) return;
 
-    onConfirm(preview);
-    setPreview(null);
+    setIsSending(true);
     setError("");
+
+    try {
+      await onConfirm(file);
+      clearPreview();
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message
+          ? e.message
+          : "Não foi possível enviar a imagem. Tente novamente.",
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const dropzone = (
@@ -141,9 +158,9 @@ const ImageUploadModal: React.FC<Props> = ({
         <>
           <ButtonSecondary title="Cancelar" onClick={handleClose} />
           <ButtonPrimary
-            title="Enviar imagem"
+            title={isSending ? "Enviando..." : "Enviar imagem"}
             onClick={handleConfirm}
-            disabled={!preview}
+            disabled={!file || isSending}
             className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-primary px-5 py-2.5 text-[14px] font-semibold text-white shadow-lg shadow-primary/30 transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
           />
         </>

@@ -10,6 +10,7 @@ interface MyStore {
   store: StoreProfileResponseDTO | null;
   storeName: string;
   user: SessionUser | null;
+  updateStore: (store: StoreProfileResponseDTO) => void;
 }
 
 const MyStoreContext = createContext<MyStore | null>(null);
@@ -59,7 +60,12 @@ export const MyStoreProvider: React.FC<Props> = ({ children }) => {
 
   return (
     <MyStoreContext.Provider
-      value={{ store, storeName: store?.name?.trim() || savedName, user }}
+      value={{
+        store,
+        storeName: store?.name?.trim() || savedName,
+        user,
+        updateStore: setStore,
+      }}
     >
       {children}
     </MyStoreContext.Provider>

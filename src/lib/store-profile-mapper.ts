@@ -1,6 +1,9 @@
 import type { StoreProfile } from "@/components/features/panel/store-profile/types";
 import type { StoreProfileResponseDTO } from "@/interfaces/store-interface";
-import { DEFAULT_BANNER_URL, DEFAULT_LOGO_URL } from "@/lib/register-mapper";
+
+// Exibidos enquanto a loja não enviou logo ou banner.
+export const DEFAULT_LOGO_URL = "https://placehold.co/512x512.png";
+export const DEFAULT_BANNER_URL = "https://placehold.co/1600x480.png";
 
 export const toStoreProfile = (
   store: StoreProfileResponseDTO | null,
@@ -24,7 +27,7 @@ export const toStoreProfile = (
   tiktok: "",
   pinterest: "",
   website: "",
-  coverImage: DEFAULT_BANNER_URL,
+  coverImage: store?.bannerUrl || DEFAULT_BANNER_URL,
   logoImage: store?.photoUrl || DEFAULT_LOGO_URL,
   rating: null,
   reviewsCount: null,
