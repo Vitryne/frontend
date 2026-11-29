@@ -16,7 +16,7 @@ const ConfirmDeadline: React.FC<Props> = ({ order, className }) => {
     <div
       className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] ${className ?? ""} ${
         remaining > 15 * 60
-          ? "bg-primary-soft text-primary"
+          ? "bg-primary-soft text-primary-strong"
           : remaining >= 10 * 60
             ? "bg-warning-soft text-warning"
             : "bg-danger-soft text-danger"

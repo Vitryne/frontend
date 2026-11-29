@@ -9,9 +9,6 @@ import {
   getInfoLabel,
   getItemLabel,
 } from "@/components/features/panel/orders/labels";
-
-const MAX_VISIBLE_ITEMS = 3;
-
 interface Props {
   order: Order;
   isDragging?: boolean;
@@ -34,21 +31,25 @@ const OrderCard: React.FC<Props> = ({
   const infoLabel = getInfoLabel(order);
   const courier = order.courierName && getCourier(order.courierName);
   const price = formatPrice(order.totalInCents);
-  const visibleItems = order.items.slice(0, MAX_VISIBLE_ITEMS);
+  const visibleItems = order.items.slice(0, 3);
   const hiddenCount = order.items.length - visibleItems.length;
+
+  const cardStyle = isNew
+    ? "border-[1.5px] border-[#bb8bdf]"
+    : isCompleted
+      ? "border border-border opacity-75"
+      : "border border-border";
+
+  const shadowStyle = isDragging
+    ? "shadow-lg"
+    : isNew
+      ? "shadow-[0_0_0_4px_rgba(149,48,217,0.08)]"
+      : "shadow-sm";
 
   return (
     <div
       onClick={onOpen}
-      className={`cursor-pointer rounded-xl border p-3 ${
-        isDragging ? "shadow-lg" : "shadow-sm"
-      } ${
-        isNew
-          ? "border-primary/40 bg-surface shadow-primary/10"
-          : isCompleted
-            ? "border-border bg-surface/60"
-            : "border-border bg-surface"
-      }`}
+      className={`cursor-pointer rounded-xl bg-surface p-3 ${cardStyle} ${shadowStyle}`}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-semibold text-text-primary">
@@ -115,7 +116,7 @@ const OrderCard: React.FC<Props> = ({
             <ButtonSecondary
               title="Recusar"
               onClick={onRefuse}
-              className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-border-strong bg-surface px-3 text-[12px] font-semibold text-danger transition-colors hover:bg-danger-soft"
+              className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-danger-soft bg-surface px-3 text-[12px] font-semibold text-danger transition-colors hover:bg-danger-soft"
             />
             <ButtonPrimary
               title="Aceitar"
