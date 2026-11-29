@@ -334,7 +334,7 @@ const ProductForm: React.FC<Props> = ({ product }) => {
 
                 <div className="w-55 shrink-0">
                   <Input
-                    title="Código"
+                    title="SKU"
                     placeholder="Gerado ao cadastrar"
                     disabled
                     defaultValue={product?.sku}
@@ -483,7 +483,7 @@ const ProductForm: React.FC<Props> = ({ product }) => {
 
       <StockThresholdModal
         open={thresholdModalOpen}
-        subtitle={product ? `${product.name} · ${product.sku}` : "Novo produto"}
+        subtitle={product ? `${product.name} - ${product.sku}` : "Novo produto"}
         currentThreshold={alertThreshold}
         otherProductsCount={PRODUCTS_MOCK.length - 1}
         onCancel={() => setThresholdModalOpen(false)}

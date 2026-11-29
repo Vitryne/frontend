@@ -45,7 +45,7 @@ const EditProduct: React.FC = ({}) => {
     loadState === "loading"
       ? "Carregando produto..."
       : product
-        ? `${product.name} · ${product.sku}`
+        ? `${product.name} - ${product.sku}`
         : undefined;
 
   return (
