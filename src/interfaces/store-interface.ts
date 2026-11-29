@@ -13,8 +13,14 @@ export interface StoreProfileResponseDTO {
   name: string;
   email: string;
   photoUrl?: string | null;
+  bannerUrl?: string | null;
   address?: StoreAddressDTO | null;
   mainCategory?: string | null;
   deliveryRadiusKm?: number | null;
   preparationTimeMinutes?: number | null;
+}
+
+export interface UpdateStoreImagesRequestDTO {
+  photoUrl?: string;
+  bannerUrl?: string;
 }

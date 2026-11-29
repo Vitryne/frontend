@@ -22,8 +22,6 @@ export interface RegisterStoreRequestDTO {
   deliveryRadiusKm: number;
   preparationTimeMinutes: number;
   openingPeriods: OpeningPeriodRequestDTO[];
-  photoUrl: string;
-  bannerUrl: string;
 }
 
 export enum UserRole {

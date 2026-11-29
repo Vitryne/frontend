@@ -1,5 +1,8 @@
 import { useHttp } from "@/components/hooks/use-http";
-import { StoreProfileResponseDTO } from "@/interfaces/store-interface";
+import {
+  StoreProfileResponseDTO,
+  UpdateStoreImagesRequestDTO,
+} from "@/interfaces/store-interface";
 
 const StoreService = () => {
   const http = useHttp();
@@ -7,6 +10,11 @@ const StoreService = () => {
   return {
     getMyStore: () => {
       return http.get<StoreProfileResponseDTO>("/store/me").then((r) => r.data);
+    },
+    updateImages: (request: UpdateStoreImagesRequestDTO) => {
+      return http
+        .patch<StoreProfileResponseDTO>("/store/me/images", request)
+        .then((r) => r.data);
     },
   };
 };
