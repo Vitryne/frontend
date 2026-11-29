@@ -219,6 +219,7 @@ const Orders: React.FC = () => {
             <OrdersTable
               orders={visibleOrders}
               loading={loadState === "loading"}
+              onOpen={setOrderToView}
               onAdvance={handleAdvance}
               onRefuse={setOrderToRefuse}
             />
