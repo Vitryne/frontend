@@ -25,11 +25,13 @@ const validateStore = (d: RegisterFormData): StepErrors => {
 
   if (isBlank(d.password)) errors.password = REQUIRED;
   else if (
-    d.password.length < 6 ||
+    d.password.length < 8 ||
     !/[A-Z]/.test(d.password) ||
     !/\d/.test(d.password)
   )
-    errors.password = "Mínimo 6 caracteres, com 1 número e 1 letra maiúscula";
+    errors.password = "Mínimo 8 caracteres, com 1 número e 1 letra maiúscula";
+  else if (new TextEncoder().encode(d.password).length > 72)
+    errors.password = "Senha deve ter no máximo 72 bytes";
 
   if (isBlank(d.confirmPassword)) errors.confirmPassword = REQUIRED;
   else if (d.confirmPassword !== d.password)

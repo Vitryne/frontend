@@ -10,7 +10,7 @@ const LEVEL = [
 
 const PasswordStrength: React.FC<Props> = ({ password }) => {
   const score = [
-    password.length >= 6,
+    password.length >= 8,
     /\d/.test(password),
     /[A-Z]/.test(password),
   ].filter(Boolean).length;
@@ -30,7 +30,7 @@ const PasswordStrength: React.FC<Props> = ({ password }) => {
       </div>
       <div className="flex items-center justify-between gap-3 pt-1.5 text-[12px]">
         <span className="text-text-secondary">
-          Mínimo 6 caracteres, com 1 número e 1 letra maiúscula.
+          Mínimo 8 caracteres, com 1 número e 1 letra maiúscula.
         </span>
         {password && (
           <span className={`shrink-0 font-semibold ${level.text}`}>
