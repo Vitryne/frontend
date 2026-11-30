@@ -23,6 +23,7 @@ export interface OrderItem {
   category: ItemCategory;
   quantity: number;
   priceInCents: number;
+  photoUrl?: string;
 }
 
 export interface Order {
