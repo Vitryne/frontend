@@ -5,10 +5,6 @@ import type {
   RegisterStoreRequestDTO,
 } from "@/interfaces/register-interface";
 
-// essas duas URLS estão indo como padrão por em quanto até eu integrar o CloudFlareR2 no back-end para hospedar imagensß
-export const DEFAULT_LOGO_URL = "https://placehold.co/512x512.png";
-export const DEFAULT_BANNER_URL = "https://placehold.co/1600x480.png";
-
 const DAY_OF_WEEK: Record<string, DayOfWeek> = {
   Segunda: "MONDAY",
   Terça: "TUESDAY",
@@ -58,7 +54,7 @@ export const toRegisterDTO = (
     holderName: v.holderName.trim(),
     holderDocument: onlyDigits(v.holderDocument),
     accountType: v.accountType,
-    bankCode: v.bank.split(" · ")[0],
+    bankCode: v.bank.split(" - ")[0],
     agency: v.agency.trim(),
     accountNumber: v.accountNumber.trim(),
     pixKey: v.pixKey.trim(),
@@ -68,6 +64,4 @@ export const toRegisterDTO = (
   deliveryRadiusKm: v.deliveryRadiusKm,
   preparationTimeMinutes: v.preparationTimeMinutes,
   openingPeriods: toOpeningPeriods(v.businessDays),
-  photoUrl: DEFAULT_LOGO_URL,
-  bannerUrl: DEFAULT_BANNER_URL,
 });

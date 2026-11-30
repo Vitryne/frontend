@@ -8,6 +8,7 @@ import Pagination from "@/components/ui/pagination";
 interface Props {
   orders: Order[];
   loading?: boolean;
+  onOpen: (order: Order) => void;
   onAdvance: (order: Order) => void;
   onRefuse: (order: Order) => void;
 }
@@ -18,6 +19,7 @@ const getStageIndex = (order: Order) =>
 const OrdersTable: React.FC<Props> = ({
   orders,
   loading,
+  onOpen,
   onAdvance,
   onRefuse,
 }) => {
@@ -72,6 +74,7 @@ const OrdersTable: React.FC<Props> = ({
               <OrderRow
                 key={order.id}
                 order={order}
+                onOpen={() => onOpen(order)}
                 onAdvance={() => onAdvance(order)}
                 onRefuse={() => onRefuse(order)}
               />
@@ -94,8 +97,7 @@ const OrdersTable: React.FC<Props> = ({
       {totalPages > 1 && (
         <div className="flex items-center justify-between gap-3 border-t border-border px-4.5 py-2.75">
           <p className="text-[.75rem] text-text-tertiary">
-            Mostrando {pageStart + 1}-{pageStart + pagedOrders.length} de{" "}
-            {sortedOrders.length} pedidos
+            {`Mostrando ${pageStart + 1}-${pageStart + pagedOrders.length} - de ${sortedOrders.length} pedidos`}
           </p>
           <Pagination
             page={currentPage}

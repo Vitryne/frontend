@@ -18,25 +18,25 @@ export const ORDER_COLUMNS: {
     status: "confirmed",
     title: "Confirmados",
     label: "Confirmado",
-    dotClass: "bg-plum",
+    dotClass: "bg-info",
   },
   {
     status: "preparing",
     title: "Em preparo",
     label: "Em preparo",
-    dotClass: "bg-warning",
+    dotClass: "bg-plum",
   },
   {
     status: "ready",
     title: "Pronto p/ coleta",
     label: "Pronto p/ coleta",
-    dotClass: "bg-info-strong",
+    dotClass: "bg-warning",
   },
   {
     status: "delivering",
     title: "Em entrega",
     label: "Em entrega",
-    dotClass: "bg-info",
+    dotClass: "bg-info-strong",
   },
   {
     status: "completed",
@@ -46,9 +46,13 @@ export const ORDER_COLUMNS: {
   },
 ];
 
-export const getConfirmDeadline = (createdAt: string) =>
+export const getConfirmDeadline = (order: {
+  createdAt: string;
+  acceptanceDeadline?: string;
+}) =>
+  order.acceptanceDeadline ??
   new Date(
-    new Date(createdAt).getTime() + CONFIRM_WINDOW_MINUTES * 60000,
+    new Date(order.createdAt).getTime() + CONFIRM_WINDOW_MINUTES * 60000,
   ).toISOString();
 
 export const getNextStatus = (status: OrderStatus) => {
