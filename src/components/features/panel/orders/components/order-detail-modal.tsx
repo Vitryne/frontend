@@ -13,6 +13,7 @@ import ButtonPrimary from "@/components/ui/button-primary";
 import ButtonSecondary from "@/components/ui/button-secondary";
 import Modal from "@/components/ui/modal";
 import { formatPrice, formatTimeAgo } from "@/lib/format";
+import Image from "next/image";
 import {
   LuCreditCard,
   LuQrCode,
@@ -110,8 +111,19 @@ const OrderDetailModal: React.FC<Props> = ({
                   key={`${item.name}-${item.size}-${index}`}
                   className="flex items-center gap-3 py-2.5"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-text-tertiary">
-                    <LuShirt size={18} />
+                  <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-subtle text-text-tertiary">
+                    {item.photoUrl ? (
+                      <Image
+                        src={item.photoUrl}
+                        alt={item.name}
+                        fill
+                        sizes="40px"
+                        unoptimized
+                        className="object-cover"
+                      />
+                    ) : (
+                      <LuShirt size={18} />
+                    )}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-semibold text-text-primary">

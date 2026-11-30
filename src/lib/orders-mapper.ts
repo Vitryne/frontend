@@ -131,6 +131,7 @@ export const toOrderItems = (
     category: inferItemCategory(item.productName),
     quantity: Math.max(1, item.quantity || 1),
     priceInCents: toCents(item.unitPrice),
+    photoUrl: item.photoUrl || undefined,
   }));
 };
 

@@ -39,6 +39,7 @@ export interface OrderItemResponseDTO {
   quantity: number;
   unitPrice: number;
   subtotal: number;
+  photoUrl?: string | null;
 }
 
 export interface DeliveryAddressDTO {
