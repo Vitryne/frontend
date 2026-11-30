@@ -6,6 +6,8 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import RegisterService from "@/service/register-service";
 import LoginService from "@/service/login-service";
+import ProductService from "@/service/product-service";
+import StoreService from "@/service/store-service";
 import { STORE_NAME_KEY } from "@/components/hooks/use-store-name";
 import { clearToken, saveToken } from "@/lib/auth-storage";
 import { toRegisterDTO } from "@/lib/register-mapper";
@@ -36,6 +38,24 @@ const StepFooter: React.FC<Props> = ({
   const registerService = RegisterService();
   const loginService = LoginService();
 
+  const uploadImage = async (file: File | null) => {
+    if (!file) return undefined;
+
+    const [url] = await ProductService().uploadImages([file]);
+    return url;
+  };
+
+  const saveImages = async () => {
+    if (!data.logoFile && !data.bannerFile) return;
+
+    const [photoUrl, bannerUrl] = await Promise.all([
+      uploadImage(data.logoFile),
+      uploadImage(data.bannerFile),
+    ]);
+
+    await StoreService().updateImages({ photoUrl, bannerUrl });
+  };
+
   const signIn = async () => {
     try {
       const { accessToken } = await loginService.login({
@@ -45,12 +65,15 @@ const StepFooter: React.FC<Props> = ({
 
       saveToken(accessToken, true);
       localStorage.setItem(STORE_NAME_KEY, data.name.trim());
-      onRegistered();
     } catch {
       clearToken();
       localStorage.removeItem(STORE_NAME_KEY);
       router.replace("/login");
+      return;
     }
+
+    await saveImages().catch(() => {});
+    onRegistered();
   };
 
   const registerStore = async () => {
