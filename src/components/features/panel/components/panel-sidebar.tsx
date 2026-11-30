@@ -1,8 +1,15 @@
+import LogoutModal from "@/components/features/panel/components/logout-modal";
+import PauseStoreModal from "@/components/features/panel/components/pause-store-modal";
+import { STORE_NAME_KEY, useMyStore } from "@/components/hooks/use-my-store";
+import { useOrdersFeed } from "@/components/hooks/use-orders-feed";
 import LogoSvg from "@/components/ui/logo-svg";
 import Switch from "@/components/ui/switch";
+import Tooltip from "@/components/ui/tooltip";
+import { clearToken, getRoleLabel } from "@/lib/auth-storage";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import {
   LuClipboardList,
   LuLayoutDashboard,
@@ -55,9 +62,37 @@ const PanelSidebar: React.FC<Props> = ({
   onToggleStore,
 }) => {
   const router = useRouter();
+  const { store, user } = useMyStore();
+  const { pendingCount } = useOrdersFeed();
+  const [isPauseOpen, setIsPauseOpen] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+
+  const pendingLabel = pendingCount > 99 ? `${99}+` : `${pendingCount}`;
 
   const isActive = (href: string) =>
     router.pathname === href || router.pathname.startsWith(`${href}/`);
+
+  const handleToggleStore = (open: boolean) => {
+    if (open) {
+      onToggleStore(true);
+      return;
+    }
+
+    setIsPauseOpen(true);
+  };
+
+  const handleConfirmPause = () => {
+    setIsPauseOpen(false);
+    onToggleStore(false);
+  };
+
+  const handleConfirmLogout = () => {
+    setIsLogoutOpen(false);
+    clearToken();
+    localStorage.removeItem(STORE_NAME_KEY);
+    onToggleStore(true);
+    router.replace("/login");
+  };
 
   return (
     <div className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-6 bg-white px-4 py-6 shadow-[4px_0_16px_rgba(0,0,0,0.04)]">
@@ -67,14 +102,17 @@ const PanelSidebar: React.FC<Props> = ({
 
       <div className="rounded-xl bg-surface-subtle p-3">
         <div className="flex items-center gap-3">
-          <div className="relative size-9 shrink-0 overflow-hidden rounded-full">
-            <Image
-              src="/Logo_AtelierNorte.jpg"
-              alt=""
-              fill
-              sizes="36px"
-              className="object-cover"
-            />
+          <div className="relative size-9 shrink-0 overflow-hidden rounded-full bg-border">
+            {store?.photoUrl && (
+              <Image
+                src={store.photoUrl}
+                alt=""
+                fill
+                sizes="36px"
+                unoptimized
+                className="object-cover"
+              />
+            )}
           </div>
           <span className="text-[.85rem] font-bold text-text-primary">
             {storeName}
@@ -96,13 +134,13 @@ const PanelSidebar: React.FC<Props> = ({
             <span
               className={`size-1.5 rounded-full ${storeOpen ? "bg-success" : "bg-text-disabled"}`}
             />
-            {storeOpen ? "Loja aberta" : "Loja fechada"}
+            {storeOpen ? "Loja aberta" : "Loja pausada"}
           </span>
-          <Switch checked={storeOpen} onChange={onToggleStore} />
+          <Switch checked={storeOpen} onChange={handleToggleStore} />
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-5 overflow-y-auto">
+      <nav className="-mx-4 flex flex-1 flex-col gap-5 overflow-y-auto px-4">
         {STEPS.map((group) => (
           <div key={group.title}>
             <p className="px-3 pb-2 text-[.7rem] font-bold uppercase tracking-wider text-text-disabled">
@@ -113,9 +151,13 @@ const PanelSidebar: React.FC<Props> = ({
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;
+                const showBadge = item.href === "/orders" && pendingCount > 0;
 
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="relative">
+                    {active && (
+                      <span className="absolute top-1/2 -left-4 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                    )}
                     <Link
                       href={item.href}
                       className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[.85rem] transition-colors ${
@@ -126,6 +168,11 @@ const PanelSidebar: React.FC<Props> = ({
                     >
                       <Icon size={16} />
                       <span className="flex-1">{item.label}</span>
+                      {showBadge && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[.7rem] font-bold text-white">
+                          {pendingLabel}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -137,21 +184,38 @@ const PanelSidebar: React.FC<Props> = ({
 
       <div className="flex items-center gap-3 border-t border-border px-2 pt-4">
         <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-[.7rem] font-bold text-primary-hover">
-          ME
+          {user?.email.slice(0, 2).toUpperCase()}
         </span>
-        <div className="flex-1">
-          <p className="text-[.85rem] font-bold text-text-primary">
-            Maria Estrela
+        <div className="min-w-0 flex-1">
+          <Tooltip content={user?.email} onlyWhenTruncated>
+            <p className="truncate text-[.85rem] font-bold text-text-primary">
+              {user?.email}
+            </p>
+          </Tooltip>
+          <p className="text-[.7rem] text-text-disabled">
+            {user && getRoleLabel(user.role)}
           </p>
-          <p className="text-[.7rem] text-text-disabled">Administradora</p>
         </div>
-        <Link
-          href="/login"
-          className="rounded-lg p-1.5 text-text-disabled transition-colors hover:bg-surface-subtle hover:text-text-primary"
+        <button
+          type="button"
+          onClick={() => setIsLogoutOpen(true)}
+          className="cursor-pointer rounded-lg p-1.5 text-text-disabled transition-colors hover:bg-surface-subtle hover:text-text-primary"
         >
           <LuLogOut size={16} />
-        </Link>
+        </button>
       </div>
+
+      <PauseStoreModal
+        open={isPauseOpen}
+        onClose={() => setIsPauseOpen(false)}
+        onConfirm={handleConfirmPause}
+      />
+
+      <LogoutModal
+        open={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </div>
   );
 };

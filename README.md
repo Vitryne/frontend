@@ -65,7 +65,9 @@ A aplicação sobe em [http://localhost:3000](http://localhost:3000).
 | `npm run format` | Formata o código com o Prettier |
 | `npm run format:check` | Verifica a formatação sem alterar arquivos |
 
-Antes de abrir um PR, rode `format`, `lint`, `typecheck` e `build`: são as mesmas verificações do CI.
+A formatação e o lint rodam sozinhos a cada commit, por um hook de pre-commit (`husky` + `lint-staged`): os arquivos que entram no commit passam por `eslint --fix` e `prettier --write`, e o commit é bloqueado se sobrar algum erro de lint. O hook é instalado no `npm install`; depois de clonar o projeto ou puxar esta mudança, rode `npm install` uma vez.
+
+Antes de abrir um PR, rode `typecheck` e `build`: junto com o lint e a formatação, são as verificações do CI.
 
 ---
 
@@ -79,16 +81,26 @@ Variáveis com prefixo `NEXT_PUBLIC_` ficam visíveis no navegador: nunca coloqu
 
 ## 🗂️ Estrutura
 
-```
+```bash
 src/
 ├── components/
-│   ├── ui/              # componentes globais (botões, inputs, modal, tabela...)
-│   └── features/        # componentes de cada área
-│       ├── panel/       # layout do painel e telas internas (produtos...)
+│   ├── ui/                  # componentes globais (botões, inputs, modal, tabela...)
+│   ├── hooks/               # hooks compartilhados, incluindo o cliente HTTP
+│   └── features/            # componentes de cada área
+│       ├── panel/           # painel do lojista
+│       │   ├── components/  # layout do painel (sidebar, topbar) e peças comuns
+│       │   ├── dashboard/
+│       │   ├── products/
+│       │   ├── categories/
+│       │   ├── orders/
+│       │   └── finance/
 │       └── store-register/  # etapas do cadastro da loja
-├── lib/                 # funções utilitárias, sem React
-├── pages/               # rotas (Pages Router): cada arquivo é uma URL
-└── styles/              # estilos globais e tokens do tema
+├── service/                 # chamadas à API, um arquivo por domínio (login, produtos, pedidos...)
+├── interfaces/              # tipos das requisições e respostas da API
+├── lib/                     # funções utilitárias, sem React (token, formatação, mappers, validação)
+├── mocks/                   # dados fictícios das telas ainda não integradas à API
+├── pages/                   # rotas (Pages Router): cada arquivo é uma URL
+└── styles/                  # estilos globais e tokens do tema
 ```
 
 ---

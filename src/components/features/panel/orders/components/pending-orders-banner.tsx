@@ -1,8 +1,4 @@
-import ButtonPrimary from "@/components/ui/button-primary";
-import {
-  CONFIRM_WINDOW_MINUTES,
-  getConfirmDeadline,
-} from "@/components/features/panel/orders/columns";
+import { getConfirmDeadline } from "@/components/features/panel/orders/columns";
 import type { Order } from "@/components/features/panel/orders/types";
 import {
   getRemainingSeconds,
@@ -13,16 +9,16 @@ import { LuBell } from "react-icons/lu";
 
 interface Props {
   orders: Order[];
-  onAcceptAll: () => void;
+  action: React.ReactNode;
 }
 
-const PendingOrdersBanner: React.FC<Props> = ({ orders, onAcceptAll }) => {
+const PendingOrdersBanner: React.FC<Props> = ({ orders, action }) => {
   const now = useNow();
 
   if (orders.length === 0) return null;
 
   const remainings = orders.map((order) =>
-    getRemainingSeconds(getConfirmDeadline(order.createdAt), now),
+    getRemainingSeconds(getConfirmDeadline(order), now),
   );
   const expiredCount = remainings.filter((seconds) => seconds === 0).length;
   const urgent = remainings.filter(
@@ -42,11 +38,10 @@ const PendingOrdersBanner: React.FC<Props> = ({ orders, onAcceptAll }) => {
       </span>
 
       <p className="min-w-0 flex-1 truncate text-[13px] text-text-secondary">
-        <strong className="font-semibold text-text-primary">
-          {orders.length}{" "}
-          {orders.length === 1 ? "novo pedido" : "novos pedidos"}
-        </strong>{" "}
-        aguardando confirmação · prazo de {CONFIRM_WINDOW_MINUTES} min
+        <p className="font-semibold text-text-primary inline">
+          {`${orders.length} ${orders.length === 1 ? "novo pedido" : "novos pedidos"} `}
+        </p>
+        aguardando confirmação
       </p>
 
       {pill && (
@@ -55,11 +50,7 @@ const PendingOrdersBanner: React.FC<Props> = ({ orders, onAcceptAll }) => {
         </span>
       )}
 
-      <ButtonPrimary
-        title="Aceitar todos"
-        onClick={onAcceptAll}
-        className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-primary px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-primary-hover"
-      />
+      <div className="shrink-0">{action}</div>
     </div>
   );
 };

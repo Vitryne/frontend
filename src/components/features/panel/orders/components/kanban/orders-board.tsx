@@ -1,5 +1,5 @@
 import { DragDropContext, Draggable, type DropResult } from "@hello-pangea/dnd";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ORDER_COLUMNS } from "@/components/features/panel/orders/columns";
 import type {
   Order,
@@ -9,9 +9,13 @@ import OrderCard from "@/components/features/panel/orders/components/kanban/orde
 import OrderCardSkeleton from "@/components/features/panel/orders/components/kanban/order-card-skeleton";
 import OrdersColumn from "@/components/features/panel/orders/components/kanban/orders-column";
 
+const BOTTOM_GAP = 32;
+const MIN_HEIGHT = 320;
+
 interface Props {
   orders: Order[];
   loading?: boolean;
+  onOpen: (order: Order) => void;
   onAdvance: (order: Order) => void;
   onRefuse: (order: Order) => void;
   onMove: (order: Order, status: OrderStatus) => void;
@@ -20,12 +24,29 @@ interface Props {
 const OrdersBoard: React.FC<Props> = ({
   orders,
   loading,
+  onOpen,
   onAdvance,
   onRefuse,
   onMove,
 }) => {
   const boardRef = useRef<HTMLDivElement>(null);
   const [isPanning, setIsPanning] = useState(false);
+  const [height, setHeight] = useState<number>();
+
+  useEffect(() => {
+    const updateHeight = () => {
+      const board = boardRef.current;
+      if (!board) return;
+
+      const top = board.getBoundingClientRect().top + window.scrollY;
+      setHeight(Math.max(window.innerHeight - top - BOTTOM_GAP, MIN_HEIGHT));
+    };
+
+    updateHeight();
+    window.addEventListener("resize", updateHeight);
+
+    return () => window.removeEventListener("resize", updateHeight);
+  }, [orders, loading]);
 
   const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
     const board = boardRef.current;
@@ -70,7 +91,8 @@ const OrdersBoard: React.FC<Props> = ({
       <div
         ref={boardRef}
         onMouseDown={handleMouseDown}
-        className={`flex items-start gap-4 overflow-x-auto pb-4 ${
+        style={{ height }}
+        className={`scrollbar-thin flex items-start gap-4 overflow-auto pb-2 ${
           isPanning ? "cursor-grabbing select-none" : "cursor-grab"
         }`}
       >
@@ -109,6 +131,7 @@ const OrdersBoard: React.FC<Props> = ({
                         <OrderCard
                           order={order}
                           isDragging={snapshot.isDragging}
+                          onOpen={() => onOpen(order)}
                           onAdvance={() => onAdvance(order)}
                           onRefuse={() => onRefuse(order)}
                         />

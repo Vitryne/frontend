@@ -1,21 +1,22 @@
 import { getConfirmDeadline } from "@/components/features/panel/orders/columns";
+import type { Order } from "@/components/features/panel/orders/types";
 import { useCountdown } from "@/components/features/panel/orders/use-countdown";
 import { formatCountdown } from "@/lib/format";
 import { LuClock3 } from "react-icons/lu";
 
 interface Props {
-  createdAt: string;
+  order: Pick<Order, "createdAt" | "acceptanceDeadline">;
   className?: string;
 }
 
-const ConfirmDeadline: React.FC<Props> = ({ createdAt, className }) => {
-  const remaining = useCountdown(getConfirmDeadline(createdAt));
+const ConfirmDeadline: React.FC<Props> = ({ order, className }) => {
+  const remaining = useCountdown(getConfirmDeadline(order));
 
   return (
     <div
       className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] ${className ?? ""} ${
         remaining > 15 * 60
-          ? "bg-primary-soft text-primary"
+          ? "bg-primary-soft text-primary-strong"
           : remaining >= 10 * 60
             ? "bg-warning-soft text-warning"
             : "bg-danger-soft text-danger"

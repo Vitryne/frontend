@@ -25,11 +25,13 @@ const validateStore = (d: RegisterFormData): StepErrors => {
 
   if (isBlank(d.password)) errors.password = REQUIRED;
   else if (
-    d.password.length < 6 ||
+    d.password.length < 8 ||
     !/[A-Z]/.test(d.password) ||
     !/\d/.test(d.password)
   )
-    errors.password = "Mínimo 6 caracteres, com 1 número e 1 letra maiúscula";
+    errors.password = "Mínimo 8 caracteres, com 1 número e 1 letra maiúscula";
+  else if (new TextEncoder().encode(d.password).length > 72)
+    errors.password = "Senha deve ter no máximo 72 bytes";
 
   if (isBlank(d.confirmPassword)) errors.confirmPassword = REQUIRED;
   else if (d.confirmPassword !== d.password)
@@ -55,13 +57,18 @@ const validateBank = (d: RegisterFormData): StepErrors => {
 
   if (isBlank(d.holderName)) errors.holderName = REQUIRED;
 
-  const documentLength = digits(d.holderDocument).length;
+  const documentDigits = digits(d.holderDocument);
   if (isBlank(d.holderDocument)) errors.holderDocument = REQUIRED;
-  else if (documentLength !== 11 && documentLength !== 14)
+  else if (documentDigits.length !== 11 && documentDigits.length !== 14)
     errors.holderDocument = "CPF/CNPJ incompleto";
+  else if (documentDigits.length === 14 && documentDigits !== digits(d.cnpj))
+    errors.holderDocument = `A titularidade da conta precisa ser do CNPJ ${d.cnpj} informado na etapa 1.`;
 
   if (!d.bank) errors.bank = REQUIRED;
+
   if (isBlank(d.agency)) errors.agency = REQUIRED;
+  else if (digits(d.agency).length !== 4) errors.agency = "Agência incompleta";
+
   if (isBlank(d.accountNumber)) errors.accountNumber = REQUIRED;
 
   return errors;

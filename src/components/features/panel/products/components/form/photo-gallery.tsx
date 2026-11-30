@@ -5,6 +5,7 @@ import { LuGripVertical, LuTrash2, LuUpload } from "react-icons/lu";
 export interface ProductPhoto {
   id: string;
   url: string;
+  file?: File;
 }
 
 interface Props {
@@ -44,6 +45,7 @@ const PhotoGallery: React.FC<Props> = ({ photos, onChange }) => {
       ...accepted.map((file) => ({
         id: crypto.randomUUID(),
         url: URL.createObjectURL(file),
+        file,
       })),
     ]);
   };
