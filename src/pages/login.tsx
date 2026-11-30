@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import axios from "axios";
 import LoginService from "@/service/login-service";
-import { saveToken } from "@/lib/auth-storage";
+import { saveSession } from "@/lib/auth-storage";
 import CheckBox from "@/components/ui/checkbox";
 import ButtonPrimary from "@/components/ui/button-primary";
 import { LuEye, LuEyeOff } from "react-icons/lu";
@@ -36,11 +36,11 @@ const Login: React.FC = ({}) => {
     if (errors.email || errors.password) return;
     setLoading(true);
     try {
-      const { accessToken } = await LoginService().login({
+      const { accessToken, refreshToken } = await LoginService().login({
         email: email.trim(),
         password,
       });
-      saveToken(accessToken, remember);
+      saveSession({ accessToken, refreshToken }, remember);
       router.replace("/dashboard");
     } catch (err) {
       const status = axios.isAxiosError(err) ? err.response?.status : undefined;

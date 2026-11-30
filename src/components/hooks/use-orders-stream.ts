@@ -1,3 +1,4 @@
+import { refreshSession } from "@/lib/auth-refresh";
 import { getToken } from "@/lib/auth-storage";
 import type { OrderResponseDTO } from "@/interfaces/orders-interface";
 import { useEffect, useRef } from "react";
@@ -45,6 +46,7 @@ export const useOrdersStream = ({ onEvent, onReconnect }: Handlers) => {
     const controller = new AbortController();
     let retryDelay = MIN_RETRY_MS;
     let hasConnected = false;
+    let triedRefresh = false;
 
     const connect = async () => {
       while (!controller.signal.aborted) {
@@ -61,6 +63,11 @@ export const useOrdersStream = ({ onEvent, onReconnect }: Handlers) => {
             },
           );
 
+          if (response.status === 401 && !triedRefresh) {
+            triedRefresh = true;
+            if (await refreshSession()) continue;
+            return;
+          }
           if (FATAL_STATUS.includes(response.status)) return;
           if (!response.ok || !response.body) {
             throw new Error(`Stream indisponível (${response.status})`);
@@ -68,6 +75,7 @@ export const useOrdersStream = ({ onEvent, onReconnect }: Handlers) => {
 
           if (hasConnected) handlers.current.onReconnect?.();
           hasConnected = true;
+          triedRefresh = false;
           retryDelay = MIN_RETRY_MS;
 
           const reader = response.body

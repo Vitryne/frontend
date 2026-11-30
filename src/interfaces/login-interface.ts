@@ -7,4 +7,5 @@ export interface LoginResponseDTO {
   accessToken: string;
   tokenType: string;
   expiresIn: number;
+  refreshToken: string;
 }

@@ -9,7 +9,7 @@ import LoginService from "@/service/login-service";
 import ProductService from "@/service/product-service";
 import StoreService from "@/service/store-service";
 import { STORE_NAME_KEY } from "@/components/hooks/use-store-name";
-import { clearToken, saveToken } from "@/lib/auth-storage";
+import { clearToken, saveSession } from "@/lib/auth-storage";
 import { toRegisterDTO } from "@/lib/register-mapper";
 import type { RegisterFormData } from "@/interfaces/register-form";
 
@@ -58,12 +58,12 @@ const StepFooter: React.FC<Props> = ({
 
   const signIn = async () => {
     try {
-      const { accessToken } = await loginService.login({
+      const { accessToken, refreshToken } = await loginService.login({
         email: data.email.trim(),
         password: data.password,
       });
 
-      saveToken(accessToken, true);
+      saveSession({ accessToken, refreshToken }, true);
       localStorage.setItem(STORE_NAME_KEY, data.name.trim());
     } catch {
       clearToken();
