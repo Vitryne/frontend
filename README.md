@@ -75,6 +75,12 @@ Antes de abrir um PR, rode `typecheck` e `build`: junto com o lint e a formataç
 
 As variáveis usadas pelo projeto estão listadas em `.env.example`. Copie o arquivo para `.env.local` e preencha com os valores do seu ambiente. O `.env.local` não é versionado.
 
+| Variável | Para que serve | Local | Produção |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Endereço da API usado pelo portal | `http://localhost:8080` | `https://parceiros.vitrynes.com/api` |
+
+O valor de `NEXT_PUBLIC_API_URL` é gravado no código durante o `npm run build`: mudar a variável depois do build não tem efeito, é preciso gerar o build de novo.
+
 Variáveis com prefixo `NEXT_PUBLIC_` ficam visíveis no navegador: nunca coloque segredos nelas.
 
 ---
@@ -117,14 +123,12 @@ Cada pull request passa por:
 
 - **Governança**: valida o nome da branch, o título do PR e as mensagens de commit.
 - **Qualidade**: roda lint, verificação de tipos, build e checagem de formatação.
-- **Deploy de preview**: publica uma versão do PR na Vercel, com o link no próprio PR.
 
-Depois do merge:
+Todo push na `main` dispara o workflow `deploy.yml`: ele acessa a VM de produção por SSH, atualiza o código e reconstrói o container do portal. A `dev` não tem ambiente publicado ainda.
 
 | Branch | Ambiente | Endereço |
 | --- | --- | --- |
-| `dev` | Homologação | [homolog.vitrynes.com](https://homolog.vitrynes.com) |
-| `main` | Produção | [www.vitrynes.com](https://www.vitrynes.com) |
+| `main` | Produção | [parceiros.vitrynes.com](https://parceiros.vitrynes.com) |
 
 ---
 
