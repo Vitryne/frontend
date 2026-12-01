@@ -1,8 +1,23 @@
 const TOKEN_KEY = "vitryne:access-token";
+const REFRESH_KEY = "vitryne:refresh-token";
 
-export const saveToken = (token: string, remember: boolean) => {
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export const saveSession = (tokens: AuthTokens, remember: boolean) => {
   clearToken();
-  (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+  const storage = remember ? localStorage : sessionStorage;
+  storage.setItem(TOKEN_KEY, tokens.accessToken);
+  storage.setItem(REFRESH_KEY, tokens.refreshToken);
+};
+
+export const updateSession = (tokens: AuthTokens) => {
+  const storage =
+    localStorage.getItem(REFRESH_KEY) !== null ? localStorage : sessionStorage;
+  storage.setItem(TOKEN_KEY, tokens.accessToken);
+  storage.setItem(REFRESH_KEY, tokens.refreshToken);
 };
 
 export const getToken = (): string | null => {
@@ -11,10 +26,20 @@ export const getToken = (): string | null => {
   return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
 };
 
+export const getRefreshToken = (): string | null => {
+  if (typeof window === "undefined") return null;
+
+  return (
+    localStorage.getItem(REFRESH_KEY) ?? sessionStorage.getItem(REFRESH_KEY)
+  );
+};
+
 export const clearToken = () => {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(TOKEN_KEY);
-  sessionStorage.removeItem(TOKEN_KEY);
+  for (const storage of [localStorage, sessionStorage]) {
+    storage.removeItem(TOKEN_KEY);
+    storage.removeItem(REFRESH_KEY);
+  }
 };
 
 export interface SessionUser {

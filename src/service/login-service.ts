@@ -12,6 +12,9 @@ const LoginService = () => {
         .post<LoginResponseDTO>("/auth/login", loginRequest)
         .then((r) => r.data);
     },
+    logout: (refreshToken: string) => {
+      return http.post("/auth/logout", { refreshToken }).then(() => undefined);
+    },
   };
 };
 

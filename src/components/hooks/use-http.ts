@@ -1,5 +1,12 @@
-import axios, { AxiosResponse, AxiosError } from "axios";
+import axios, {
+  AxiosResponse,
+  AxiosError,
+  InternalAxiosRequestConfig,
+} from "axios";
+import { refreshSession } from "@/lib/auth-refresh";
 import { clearToken, getToken } from "@/lib/auth-storage";
+
+type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
 export const useHttp = () => {
   const http = axios.create({
@@ -21,14 +28,29 @@ export const useHttp = () => {
 
   http.interceptors.response.use(
     (response: AxiosResponse) => response,
-    (error: AxiosError) => {
-      const isAuthRoute = error.config?.url?.startsWith("/auth/");
+    async (error: AxiosError) => {
+      const config = error.config as RetriableConfig | undefined;
+      const isAuthRoute = config?.url?.startsWith("/auth/");
 
       if (
         error.response?.status === 401 &&
+        config &&
         !isAuthRoute &&
         typeof window !== "undefined"
       ) {
+        if (!config._retried) {
+          config._retried = true;
+          try {
+            const accessToken = await refreshSession();
+            if (accessToken) {
+              config.headers.Authorization = `Bearer ${accessToken}`;
+              return http.request(config);
+            }
+          } catch {
+            return Promise.reject(error);
+          }
+        }
+
         clearToken();
         window.location.replace("/login");
       }

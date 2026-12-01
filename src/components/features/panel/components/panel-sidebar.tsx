@@ -5,7 +5,8 @@ import { useOrdersFeed } from "@/components/hooks/use-orders-feed";
 import LogoSvg from "@/components/ui/logo-svg";
 import Switch from "@/components/ui/switch";
 import Tooltip from "@/components/ui/tooltip";
-import { clearToken, getRoleLabel } from "@/lib/auth-storage";
+import LoginService from "@/service/login-service";
+import { clearToken, getRefreshToken, getRoleLabel } from "@/lib/auth-storage";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import Link from "next/link";
@@ -88,6 +89,11 @@ const PanelSidebar: React.FC<Props> = ({
 
   const handleConfirmLogout = () => {
     setIsLogoutOpen(false);
+    const refreshToken = getRefreshToken();
+    if (refreshToken)
+      void LoginService()
+        .logout(refreshToken)
+        .catch(() => {});
     clearToken();
     localStorage.removeItem(STORE_NAME_KEY);
     onToggleStore(true);
